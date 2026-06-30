@@ -178,6 +178,32 @@ namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP
                 {
                     throw new FileNotFoundException();
                 }
+                //20250917, FIXED BUGS if user add new files but need to close techflow and load project 
+                try
+                {
+                    Vectorlibrary = GetVectorFiles(flowname);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(string.Format("Alert:\n\nVector libraries setting load Failed!\nException:{0}", ex.Message), "Test Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                try
+                {
+                    SignalGrouplibrary = GetSignalGroup(flowname);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(string.Format("Alert:\n\nSignal group libraries setting load Failed!\nException:{0}", ex.Message), "Test Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                try
+                {
+                    PElvllibrary = GetPElevel(flowname);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(string.Format("Alert:\n\nPLevel libraries setting load Failed!\nException:{0}", ex.Message), "Test Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+
                 //everytime init to techflow project(which flowname still maintain null/changed from other project, amap/vector/signalgroup file will load in
                 if (flowname == null || flowname != conditionObj.FlowName)
                 {

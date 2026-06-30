@@ -28,6 +28,66 @@ namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP
 
     #region "Test Condiiton"
 
+    public class GCTestMode : IValidationCustomField
+    {
+        private Guid _guid;
+        private bool _enabled = true;
+
+        public void OnRowInitialize(string name)
+        {
+            if (name.Equals("TestMode"))
+            {
+                _enabled = true;
+            }
+            else
+            {
+                _enabled = false;
+            }
+        }
+
+        public GCTestMode() { _guid = Guid.NewGuid(); }
+
+        public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+
+        public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+
+        public Guid GUID { get { return _guid; } }
+
+        public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+
+        public string Name { get { return "GCTestMode"; } }
+
+        public bool UseNameAutoFill { get { return true; } }
+
+        public Dictionary<string, string> GetValues(string FlowName)
+        {
+            Dictionary<string, string> modelibrary = new Dictionary<string, string>();
+            return modelibrary;
+        }
+
+        public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+        {
+            Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+            for (int mode = 0; mode <= 2; mode++)
+            {
+                //0 = safe mode 
+                FlowValidationCustomProperty _cond = new FlowValidationCustomProperty();
+                _cond.Unit = "";
+                _cond.Prefix = UnitPrefix.None;
+                _cond.Value = mode.ToString();
+                _cond.Description = "";
+                _cond.DataType = Aemulus.Tech.Flow.DataType.Int32;
+                //... Zi Feng modify here ..
+                if (mode == 0) _library.Add("Mode 0: Safe Mode", _cond);
+                //1 = manual mode 
+                else if (mode == 1) _library.Add("Mode 1: Manual Mode (Compensation based on Cap Load (F))", _cond);
+                //2 = auto mode 
+                else if (mode == 2) _library.Add("Mode 2: Auto Mode (Compensation based on Cap Load (F) and ESR (ohm))", _cond);
+            }
+            return _library;
+        }
+    }
+
     public class SMUOutputResponseMode : IValidationCustomField
     {
         private Guid _guid;
