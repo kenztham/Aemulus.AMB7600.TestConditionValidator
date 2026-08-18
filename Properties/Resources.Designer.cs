@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP.Properties {
+namespace Aemulus.AMB7600.TestConditionValidator.Properties {
     using System;
     
     
@@ -39,7 +39,7 @@ namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP.Properties {
         internal static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Aemulus.WSH5600.TestConditionValidator.OVT.CP.Properties.Resources", typeof(Resources).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Aemulus.AMB7600.TestConditionValidator.Properties.Resources", typeof(Resources).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;

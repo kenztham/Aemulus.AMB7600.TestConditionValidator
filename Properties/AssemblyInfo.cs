@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Aemulus.WSH5600.TestConditionValidator.OVT.CP")]
+[assembly: AssemblyTitle("Aemulus.AMB7600.TestConditionValidator")]
 [assembly: AssemblyDescription("WSH5600.TestConditionValidator.OVT.CP")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Aemulus Corporation Sdn. Bhd.")]
-[assembly: AssemblyProduct("Aemulus.WSH5600.TestConditionValidator.OVT.CP")]
+[assembly: AssemblyProduct("Aemulus.AMB7600.TestConditionValidator")]
 [assembly: AssemblyCopyright("Copyright © 2018-2024 Aemulus Corp. Shd. Bhd.")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

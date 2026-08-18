@@ -1,4 +1,4 @@
-﻿namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP
+﻿namespace Aemulus.AMB7600.TestConditionValidator
 {
     partial class VIMonitorTriggerPanel
     {
@@ -115,7 +115,7 @@
             // TestType
             // 
             this.TestType.HeaderText = "";
-            this.TestType.Image = global::Aemulus.WSH5600.TestConditionValidator.OVT.CP.Properties.Resources.TestItem;
+            this.TestType.Image = global::Aemulus.AMB7600.TestConditionValidator.Properties.Resources.TestItem;
             this.TestType.Name = "TestType";
             this.TestType.Resizable = System.Windows.Forms.DataGridViewTriState.True;
             this.TestType.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
@@ -189,7 +189,7 @@
             // dataGridViewImageColumn1
             // 
             this.dataGridViewImageColumn1.HeaderText = "";
-            this.dataGridViewImageColumn1.Image = global::Aemulus.WSH5600.TestConditionValidator.OVT.CP.Properties.Resources.TestItem;
+            this.dataGridViewImageColumn1.Image = global::Aemulus.AMB7600.TestConditionValidator.Properties.Resources.TestItem;
             this.dataGridViewImageColumn1.Name = "dataGridViewImageColumn1";
             this.dataGridViewImageColumn1.Resizable = System.Windows.Forms.DataGridViewTriState.True;
             this.dataGridViewImageColumn1.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
@@ -199,7 +199,7 @@
             this.lblTestItemNameIcon.AutoSize = true;
             this.lblTestItemNameIcon.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
             this.lblTestItemNameIcon.Font = new System.Drawing.Font("Microsoft Sans Serif", 11.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTestItemNameIcon.Image = global::Aemulus.WSH5600.TestConditionValidator.OVT.CP.Properties.Resources.TestItem;
+            this.lblTestItemNameIcon.Image = global::Aemulus.AMB7600.TestConditionValidator.Properties.Resources.TestItem;
             this.lblTestItemNameIcon.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblTestItemNameIcon.Location = new System.Drawing.Point(12, 9);
             this.lblTestItemNameIcon.Name = "lblTestItemNameIcon";

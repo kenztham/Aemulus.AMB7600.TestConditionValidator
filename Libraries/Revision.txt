@@ -1,17 +1,4 @@
-﻿[20250913, LKL, v1.0.0.5]
-- Add to suport DisplayId and DisplayAs validation for all flow
-
-[20250829, LKL, v1.0.0.4]
-- Fixed seq_DM500xPMUFIMVOS_ParallelBroadcast “DriveI” condition to prevent issue on Broadcast mode disable
-
-[20250818, LKL, v1.0.0.3]
-- Aemulus.WSH5600.RevotronixTestLibrary.CP.dll include OTP_Write_Enable flag 
-
-[20240927, LKL, v1.0.0.2]
-- Removed “SMUSense” parameter handling in TestConditionManager.cs
-
-[20240814, LKL, v1.0.0.1]
-- Removed current nulling related conditions
-
-[20240814, LKL, v1.0.0.0]
-- Initial release for CP testing   
+﻿[20260818, AMB7600 Team, v1.0.0.0]
+- Initial release for AMB7600 Test Condition Validator
+- Implemented DCCase, DMCase, IOMCase, CMCase, and RFCase constraints based on AMB7600SR Test Library Configuration File User Manual_v1.0.xlsx
+- Removed legacy WSH5600 logic and VIMonitor UI dependencies

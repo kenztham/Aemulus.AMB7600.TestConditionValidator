@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using System.Xml;
 using Aemulus.Tech.Flow;
 
-namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP
+namespace Aemulus.AMB7600.TestConditionValidator
 {
     public partial class VIMonitorTriggerPanel : Form
     {

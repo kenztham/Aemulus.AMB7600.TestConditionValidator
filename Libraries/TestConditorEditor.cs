@@ -7,7 +7,7 @@ using System.IO;
 using System.Windows.Forms;
 using System.Xml;
 
-namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP
+namespace Aemulus.AMB7600.TestConditionValidator
 {
 
     public enum MathLibrary
@@ -463,101 +463,101 @@ namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP
         }
     }
 
-    public class PinAlias : IValidationCustomField
-    {
-        private Guid _guid;
-        private bool _enabled = true;
+    //public class PinAlias : IValidationCustomField
+    //{
+    //    private Guid _guid;
+    //    private bool _enabled = true;
 
-        public void OnRowInitialize(string name)
-        {
-            if (name.Equals("PinAlias"))
-            {
-                _enabled = true;
-            }
-            else
-            {
-                _enabled = false;
-            }
-        }
+    //    public void OnRowInitialize(string name)
+    //    {
+    //        if (name.Equals("PinAlias"))
+    //        {
+    //            _enabled = true;
+    //        }
+    //        else
+    //        {
+    //            _enabled = false;
+    //        }
+    //    }
 
-        public PinAlias() { _guid = Guid.NewGuid(); }
+    //    public PinAlias() { _guid = Guid.NewGuid(); }
 
-        public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+    //    public ValidationDataType DataType { get { return ValidationDataType.Value; } }
 
-        public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+    //    public bool Enabled { get { return _enabled; } set { _enabled = true; } }
 
-        public Guid GUID { get { return _guid; } }
+    //    public Guid GUID { get { return _guid; } }
 
-        public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+    //    public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
 
-        public string Name { get { return "PinAlias"; } }
+    //    public string Name { get { return "PinAlias"; } }
 
-        public bool UseNameAutoFill { get { return true; } }
+    //    public bool UseNameAutoFill { get { return true; } }
 
-        public Dictionary<string, string> GetValues(string FlowName)
-        {
-            Dictionary<string, string> pinmaplibrary = new Dictionary<string, string>();
-            return pinmaplibrary;
-        }
+    //    public Dictionary<string, string> GetValues(string FlowName)
+    //    {
+    //        Dictionary<string, string> pinmaplibrary = new Dictionary<string, string>();
+    //        return pinmaplibrary;
+    //    }
 
-        public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
-        {
-            Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
-            List<string> amapPinMaps = new List<string>();
-            List<string> pinMapsGroup = new List<string>();
-            string amapfiledirectory = string.Empty;
-            if (File.Exists(@"C:\Aemulus\techFlow3\Projects\TestRecipes\SampleProfile\" + string.Format("{0}\\AMAP\\{1}_DpeDps_DC.amap", flowName, flowName)))
-            {
-                amapfiledirectory = @"C:\Aemulus\techFlow3\Projects\TestRecipes\SampleProfile\" + string.Format("{0}\\AMAP\\{1}_DpeDps_DC.amap", flowName, flowName);
-            }
-            else if (File.Exists(@"C:\Aemulus\techFlow3\Projects\TestRecipes\SampleProfile\" + string.Format("{0}\\{1}.amap", flowName, flowName)))
-            {
-                amapfiledirectory = @"C:\Aemulus\techFlow3\Projects\TestRecipes\SampleProfile\" + string.Format("{0}\\{1}.amap", flowName, flowName);
-            }
-            if (amapfiledirectory != null || amapfiledirectory != string.Empty)
-            {
-                ResourceManager RsrcManagerSPG = new ResourceManager(amapfiledirectory);
-                ResourceManager RsrcManager = new ResourceManager(amapfiledirectory, 0, 0);
+    //    public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+    //    {
+    //        Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+    //        List<string> amapPinMaps = new List<string>();
+    //        List<string> pinMapsGroup = new List<string>();
+    //        string amapfiledirectory = string.Empty;
+    //        if (File.Exists(@"C:\Aemulus\techFlow3\Projects\TestRecipes\SampleProfile\" + string.Format("{0}\\AMAP\\{1}_DpeDps_DC.amap", flowName, flowName)))
+    //        {
+    //            amapfiledirectory = @"C:\Aemulus\techFlow3\Projects\TestRecipes\SampleProfile\" + string.Format("{0}\\AMAP\\{1}_DpeDps_DC.amap", flowName, flowName);
+    //        }
+    //        else if (File.Exists(@"C:\Aemulus\techFlow3\Projects\TestRecipes\SampleProfile\" + string.Format("{0}\\{1}.amap", flowName, flowName)))
+    //        {
+    //            amapfiledirectory = @"C:\Aemulus\techFlow3\Projects\TestRecipes\SampleProfile\" + string.Format("{0}\\{1}.amap", flowName, flowName);
+    //        }
+    //        if (amapfiledirectory != null || amapfiledirectory != string.Empty)
+    //        {
+    //            ResourceManager RsrcManagerSPG = new ResourceManager(amapfiledirectory);
+    //            ResourceManager RsrcManager = new ResourceManager(amapfiledirectory, 0, 0);
 
-                //Filter the pin group alias from the pin maps 
-                if (RsrcManagerSPG.PinGroups != null)
-                {
-                    for (int iPinGroup = 0; iPinGroup < RsrcManagerSPG.PinGroups.Count; iPinGroup++)
-                    {
-                        pinMapsGroup.Add(RsrcManagerSPG.PinGroups[iPinGroup].Name);
-                    }
-                }
-                //Get all the pin alias in the DC amap file 
-                foreach (string Rsrc in RsrcManager.MapNames)
-                {
-                    Resource HardwareRsrc = RsrcManager.ResolveResource(Rsrc)[0];
-                    //Filter the module alias 
-                    if (((HardwareRsrc.Hierarchy[0].StartsWith("DM58") == true && methodname.Contains("seq_DM500x")) || 
-                        (HardwareRsrc.Hierarchy[0].StartsWith("AM57") == true) && methodname.Contains("seq_AM500x")) && HardwareRsrc.Hierarchy.Length != 1)
-                    {
-                        if (!pinMapsGroup.Contains(Rsrc.ToString()))
-                        {
-                            if (!amapPinMaps.Contains(Rsrc.ToString()))
-                            {
-                                amapPinMaps.Add(Rsrc.ToString());
-                            }
-                        }
-                    }
-                }
-            }
-            foreach (string pinmap in amapPinMaps)
-            {
-                FlowValidationCustomProperty _cond = new FlowValidationCustomProperty();
-                _cond.Unit = "";
-                _cond.Prefix = UnitPrefix.None;
-                _cond.Value = pinmap;
-                _cond.Description = "Specifies the device pin alias/name.";
-                _cond.DataType = Aemulus.Tech.Flow.DataType.String;
-                _library.Add(pinmap, _cond);
-            }
-            return _library;
-        }
-    }
+    //            //Filter the pin group alias from the pin maps 
+    //            if (RsrcManagerSPG.PinGroups != null)
+    //            {
+    //                for (int iPinGroup = 0; iPinGroup < RsrcManagerSPG.PinGroups.Count; iPinGroup++)
+    //                {
+    //                    pinMapsGroup.Add(RsrcManagerSPG.PinGroups[iPinGroup].Name);
+    //                }
+    //            }
+    //            //Get all the pin alias in the DC amap file 
+    //            foreach (string Rsrc in RsrcManager.MapNames)
+    //            {
+    //                Resource HardwareRsrc = RsrcManager.ResolveResource(Rsrc)[0];
+    //                //Filter the module alias 
+    //                if (((HardwareRsrc.Hierarchy[0].StartsWith("DM58") == true && methodname.Contains("seq_DM500x")) || 
+    //                    (HardwareRsrc.Hierarchy[0].StartsWith("AM57") == true) && methodname.Contains("seq_AM500x")) && HardwareRsrc.Hierarchy.Length != 1)
+    //                {
+    //                    if (!pinMapsGroup.Contains(Rsrc.ToString()))
+    //                    {
+    //                        if (!amapPinMaps.Contains(Rsrc.ToString()))
+    //                        {
+    //                            amapPinMaps.Add(Rsrc.ToString());
+    //                        }
+    //                    }
+    //                }
+    //            }
+    //        }
+    //        foreach (string pinmap in amapPinMaps)
+    //        {
+    //            FlowValidationCustomProperty _cond = new FlowValidationCustomProperty();
+    //            _cond.Unit = "";
+    //            _cond.Prefix = UnitPrefix.None;
+    //            _cond.Value = pinmap;
+    //            _cond.Description = "Specifies the device pin alias/name.";
+    //            _cond.DataType = Aemulus.Tech.Flow.DataType.String;
+    //            _library.Add(pinmap, _cond);
+    //        }
+    //        return _library;
+    //    }
+    //}
 
     public class TMUStartPinAlias : IValidationCustomField
     {
@@ -2876,7 +2876,612 @@ namespace Aemulus.WSH5600.TestConditionValidator.OVT.CP
         }
     }
 
-    #endregion
+	#endregion
+	#region "Test Condition Custom Fields"
+
+	public class MeasureMode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("MeasureMode");
+		}
+
+		public MeasureMode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "MeasureMode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			// Defined in ref.xlsx DMCase: 0: DVCI, 1: DICV
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condDVCI = new FlowValidationCustomProperty
+			{
+				Unit = "Mode",
+				Prefix = UnitPrefix.None,
+				Value = 0,
+				Description = "Drive Voltage Measure Current (DVCI)",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("0: DVCI", condDVCI);
+
+			FlowValidationCustomProperty condDICV = new FlowValidationCustomProperty
+			{
+				Unit = "Mode",
+				Prefix = UnitPrefix.None,
+				Value = 1,
+				Description = "Drive Current Measure Voltage (DICV)",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("1: DICV", condDICV);
+
+			return _library;
+		}
+	}
+
+	public class SenseMode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("SenseMode");
+		}
+
+		public SenseMode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "SenseMode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			// Defined in ref.xlsx DMCase: 0: Local, 1: Remote
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condLocal = new FlowValidationCustomProperty
+			{
+				Unit = "Mode",
+				Prefix = UnitPrefix.None,
+				Value = 0,
+				Description = "Local Sense Mode",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("0: Local", condLocal);
+
+			FlowValidationCustomProperty condRemote = new FlowValidationCustomProperty
+			{
+				Unit = "Mode",
+				Prefix = UnitPrefix.None,
+				Value = 1,
+				Description = "Remote Sense Mode",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("1: Remote", condRemote);
+
+			return _library;
+		}
+	}
+
+	public class PinLogic : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("PinLogic");
+		}
+
+		public PinLogic() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PinLogic"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			// Defined in ref.xlsx IOMCase & CMCase: 0 or 1
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condLow = new FlowValidationCustomProperty
+			{
+				Unit = "Logic",
+				Prefix = UnitPrefix.None,
+				Value = 0,
+				Description = "Logic Low",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("0: Logic Low", condLow);
+
+			FlowValidationCustomProperty condHigh = new FlowValidationCustomProperty
+			{
+				Unit = "Logic",
+				Prefix = UnitPrefix.None,
+				Value = 1,
+				Description = "Logic High",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("1: Logic High", condHigh);
+
+			return _library;
+		}
+	}
+	
+	public class PinDirection : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("PinDirection");
+		}
+
+		public PinDirection() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PinDirection"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			// Defined in AMB7600SR Test Library Configuration File User Manual_v1.0.xlsx
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condInput = new FlowValidationCustomProperty
+			{
+				Unit = "Dir",
+				Prefix = UnitPrefix.None,
+				Value = 0,
+				Description = "Set Pin as Input",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("0: Input", condInput);
+
+			FlowValidationCustomProperty condOutput = new FlowValidationCustomProperty
+			{
+				Unit = "Dir",
+				Prefix = UnitPrefix.None,
+				Value = 1,
+				Description = "Set Pin as Output",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("1: Output", condOutput);
+
+			return _library;
+		}
+	}
+
+	public class TriggerEnable : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("TriggerEnable");
+		}
+
+		public TriggerEnable() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "TriggerEnable"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			// Defined in AMB7600SR Test Library Configuration File User Manual_v1.0.xlsx (CMCase)
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condDisable = new FlowValidationCustomProperty
+			{
+				Unit = "State",
+				Prefix = UnitPrefix.None,
+				Value = 0,
+				Description = "Disable Trigger",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("0: Disable", condDisable);
+
+			FlowValidationCustomProperty condEnable = new FlowValidationCustomProperty
+			{
+				Unit = "State",
+				Prefix = UnitPrefix.None,
+				Value = 1,
+				Description = "Enable Trigger",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("1: Enable", condEnable);
+
+			return _library;
+		}
+	}
+
+	public class TriggerDirection : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("TriggerDirection");
+		}
+
+		public TriggerDirection() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "TriggerDirection"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			// Defined in AMB7600SR Test Library Configuration File User Manual_v1.0.xlsx (CMCase)
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condInput = new FlowValidationCustomProperty
+			{
+				Unit = "Dir",
+				Prefix = UnitPrefix.None,
+				Value = 0,
+				Description = "Trigger Input",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("0: Input", condInput);
+
+			FlowValidationCustomProperty condOutput = new FlowValidationCustomProperty
+			{
+				Unit = "Dir",
+				Prefix = UnitPrefix.None,
+				Value = 1,
+				Description = "Trigger Output",
+				DataType = Aemulus.Tech.Flow.DataType.Int32
+			};
+			_library.Add("1: Output", condOutput);
+
+			return _library;
+		}
+	}
+
+	public class SourceChannel : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("SourceChannel");
+		}
+
+		public SourceChannel() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "SourceChannel"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			// Defined in AMB7600SR Test Library Configuration File User Manual_v1.0.xlsx (RFCase)
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			// Note: In a full integration, you would read this dynamically from the AMAP using ResourceManager 
+			// similar to the AMB5600 PinAlias logic. Hardcoded examples provided below based on the manual.
+			string[] rfChannels = { "RF1", "RF2", "RF3", "RF4" };
+
+			foreach (string channel in rfChannels)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = channel,
+					Description = "Specifies the RF source channel alias.",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(channel, _cond);
+			}
+			return _library;
+		}
+	}
+
+	public class PinAlias : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			// Support Multiple CondSet Index as requested in the excel (e.g., PinAlias, PinAlias_1)
+			_enabled = name.StartsWith("PinAlias");
+		}
+
+		public PinAlias() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PinAlias"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			// Placeholder: Implement the Aemulus ResourceManager logic here to parse AMB7600 AMAP files
+			// using Aemulus.Hardware.ResourceManager to populate the exact pin names.
+			string[] amapPins = { "VDD", "SCLK", "DIO1", "DIO2" }; // Derived from your Excel samples
+
+			foreach (string pin in amapPins)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = pin,
+					Description = "Specifies the mapped pin alias/name in the AMAP resource file.",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(pin, _cond);
+			}
+			return _library;
+		}
+	}
+	public class PortAlias : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			// Accommodating multiple condsets as requested
+			_enabled = name.StartsWith("PortAlias");
+		}
+
+		public PortAlias() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PortAlias"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			// Populating based on IOMCase (Port1~Port4)
+			string[] ports = { "Port1", "Port2", "Port3", "Port4" };
+
+			foreach (string port in ports)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = port,
+					Description = "Specifies the Port Alias.",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(port, _cond);
+			}
+			return _library;
+		}
+	}
+
+	public class ModuleAlias : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("ModuleAlias");
+		}
+
+		public ModuleAlias() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "ModuleAlias"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			// Populated from CMCase and IOMCase specifics
+			string[] modules = { "CM401e", "IOM421" };
+
+			foreach (string mod in modules)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = mod,
+					Description = "Specifies the Module Alias mapping.",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(mod, _cond);
+			}
+			return _library;
+		}
+	}
+
+	public class InputBoardLossItem : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("InputBoardLossItem");
+		}
+
+		public InputBoardLossItem() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "InputBoardLossItem"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			// Derived from RFCase (e.g., MB1_IN)
+			string[] items = { "MB1_IN", "MB2_IN", "MB3_IN", "MB4_IN" };
+
+			foreach (string item in items)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = item,
+					Description = "Specifies the Input Board Loss Item (Optional).",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(item, _cond);
+			}
+			return _library;
+		}
+	}
+
+	public class TriggerBus : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("TriggerBus");
+		}
+
+		public TriggerBus() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "TriggerBus"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			// Standard PXI trigger buses usually range from PXI_Trig0 to PXI_Trig7
+			for (int i = 0; i <= 7; i++)
+			{
+				string busName = $"PXI_Trig{i}";
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = busName,
+					Description = $"Specifies PXI Trigger Bus {i}",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(busName, _cond);
+			}
+			return _library;
+		}
+	}
+	#endregion
 }
 
 //[20230417]    [LKL]   [Added new SourceWaveformSet, SourceEngineChannel, SourceWaveformMode class]

@@ -7,8 +7,8 @@
     <ProjectGuid>{59A39B12-17AD-4888-9EAF-ABD504B35215}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Aemulus.AMB7600.TestConditionValidator</RootNamespace>
-    <AssemblyName>Aemulus.AMB7600.TestConditionValidator</AssemblyName>
+    <RootNamespace>Aemulus.AMB7600.TestConditionValidator.CP</RootNamespace>
+    <AssemblyName>Aemulus.AMB7600.TestConditionValidator.CP</AssemblyName>
     <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
@@ -50,25 +50,14 @@
     <Compile Include="Libraries\TestConditorEditor.cs" />
     <Compile Include="Libraries\TestConditionValidator.cs" />
     <Compile Include="Libraries\TestConditorManager.cs" />
-    <Compile Include="Libraries\VIMonitorTriggerPanel.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Libraries\VIMonitorTriggerPanel.Designer.cs">
-      <DependentUpon>VIMonitorTriggerPanel.cs</DependentUpon>
-    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <Compile Include="System\Windows\Threading.cs" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Libraries\VIMonitorTriggerPanel.resx">
-      <DependentUpon>VIMonitorTriggerPanel.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -77,17 +66,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Icons\TestItem.png" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="Icons\ControlItem.png" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="Icons\ControlStep.png" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="Icons\TestParameter.png" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="Icons\TestStep.png" />
   </ItemGroup>
   <ItemGroup>
@@ -103,11 +84,4 @@ copy "$(TargetPath)" ""%25dir%25\"$(TargetFileName)"
 
 if "$(PlatformName)" == "AnyCPU" (copy "$(TargetPath)" "C:\Aemulus\techFlow3\bin\lib\validationlib")</PostBuildEvent>
   </PropertyGroup>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
 </Project>
