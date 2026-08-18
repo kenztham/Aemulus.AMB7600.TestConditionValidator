@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 15
 VisualStudioVersion = 15.0.34112.143
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Aemulus.WSH5600.TestConditionValidator.OVT.CP", "Aemulus.WSH5600.TestConditionValidator.OVT.CP.csproj", "{59A39B12-17AD-4888-9EAF-ABD504B35215}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Aemulus.AMB7600.TestConditionValidator", "Aemulus.AMB7600.TestConditionValidator.csproj", "{59A39B12-17AD-4888-9EAF-ABD504B35215}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

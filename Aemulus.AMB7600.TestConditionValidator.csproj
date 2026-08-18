@@ -7,8 +7,8 @@
     <ProjectGuid>{59A39B12-17AD-4888-9EAF-ABD504B35215}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Aemulus.WSH5600.TestConditionValidator.OVT.CP</RootNamespace>
-    <AssemblyName>Aemulus.WSH5600.TestConditionValidator.OVT.CP</AssemblyName>
+    <RootNamespace>Aemulus.AMB7600.TestConditionValidator</RootNamespace>
+    <AssemblyName>Aemulus.AMB7600.TestConditionValidator</AssemblyName>
     <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
@@ -34,13 +34,11 @@
     <StartupObject />
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Aemulus.Hardware.ResourceManager, Version=2.0.0.56, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\..\Aemulus.Hardware.ResourceManager.dll</HintPath>
+    <Reference Include="Aemulus.Hardware.ResourceManager">
+      <HintPath>..\..\..\..\..\Aemulus\techFlow3\bin\Aemulus.Hardware.ResourceManager.dll</HintPath>
     </Reference>
-    <Reference Include="Aemulus.Tech.Flow.Core, Version=3.12.1.3160, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\raine cp\Aemulus.WSH5600.RevotronixTestLibrary.CP\x64\Release\Aemulus.Tech.Flow.Core.dll</HintPath>
+    <Reference Include="Aemulus.Tech.Flow.Core">
+      <HintPath>..\..\..\..\..\Aemulus\techFlow3\bin\Aemulus.Tech.Flow.Core.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
