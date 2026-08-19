@@ -70,6 +70,61 @@ namespace Aemulus.AMB7600.TestConditionValidator
 				{
 					string parentMethod = conditionObj.ParentMethodName;
 					string condName = conditionObj.Name;
+					#region DCCase Validations
+					if (parentMethod.Contains("DCCase_") || parentMethod.Contains("DCTest_"))
+					{
+						if (condName.StartsWith("PinOn"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 1)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_STATE]\nPinOn must be 0 (Off) or 1 (On).\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("TrigMode") || condName.StartsWith("EdgeSetting") || condName.StartsWith("TriggerMode"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 3)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_MODE]\nTrigger Mode constants must be between 0 and 3.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("Mode")) // 0: Compare V, 1: Compare I
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 1)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_MODE]\nMode must be 0 (Compare V) or 1 (Compare I).\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("NPLC"))
+						{
+							double val = Convert.ToDouble(conditionObj.Value);
+							if (val <= 0)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_NPLC]\nNPLC must be greater than 0.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("PeakPercentage"))
+						{
+							double val = Convert.ToDouble(conditionObj.Value);
+							if (val < 0 || val > 100)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_PERCENTAGE]\nPeakPercentage must be between 0 and 100%.\n";
+								return false;
+							}
+						}
+					}
+					#endregion
 
 					#region DMCase Validations
 					if (parentMethod.Contains("DMCase_"))
@@ -87,66 +142,14 @@ namespace Aemulus.AMB7600.TestConditionValidator
 						else if (condName.StartsWith("Nplc"))
 						{
 							double val = Convert.ToDouble(conditionObj.Value);
-							if (val < 0.001 || val > 10)
+							if (val < 0.001 || val > 10) // Standard NPLC bounds
 							{
 								conditionObj.ValidationResult.IsValidatedSuccess = false;
 								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_NPLC]\nNPLC must be between 0.001 and 10.\n";
 								return false;
 							}
 						}
-					}
-					#endregion
-
-					#region IOMCase Validations
-					else if (parentMethod.Contains("IOMCase_"))
-					{
-						if (condName.StartsWith("PinLogic"))
-						{
-							int val = Convert.ToInt32(conditionObj.Value);
-							if (val < 0 || val > 1)
-							{
-								conditionObj.ValidationResult.IsValidatedSuccess = false;
-								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_LOGIC]\nPinLogic must be 0 or 1.\n";
-								return false;
-							}
-						}
-						else if (condName.StartsWith("PortLogic"))
-						{
-							int val = Convert.ToInt32(conditionObj.Value);
-							if (val < 0 || val > 255)
-							{
-								conditionObj.ValidationResult.IsValidatedSuccess = false;
-								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_PORT_LOGIC]\nPortLogic for IOMCase must be between 0 and 255.\n";
-								return false;
-							}
-						}
-					}
-					#endregion
-
-					#region CMCase Validations
-					else if (parentMethod.Contains("CMCase_"))
-					{
-						if (condName.StartsWith("Pin"))
-						{
-							int val = Convert.ToInt32(conditionObj.Value);
-							if (val < 0 || val > 9)
-							{
-								conditionObj.ValidationResult.IsValidatedSuccess = false;
-								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_PIN]\nCMCase Pin index must be between 0 and 9.\n";
-								return false;
-							}
-						}
-						else if (condName.StartsWith("PortLogic"))
-						{
-							int val = Convert.ToInt32(conditionObj.Value);
-							if (val < 0 || val > 1023)
-							{
-								conditionObj.ValidationResult.IsValidatedSuccess = false;
-								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_PORT_LOGIC]\nPortLogic for CMCase must be between 0 and 1023.\n";
-								return false;
-							}
-						}
-						else if (condName.StartsWith("PinLogic") || condName.StartsWith("TriggerEnable") || condName.StartsWith("TriggerDirection"))
+						else if (condName.StartsWith("PinDirection") || condName.StartsWith("Logic") || condName.StartsWith("PinStatusSelect"))
 						{
 							int val = Convert.ToInt32(conditionObj.Value);
 							if (val < 0 || val > 1)
@@ -156,25 +159,246 @@ namespace Aemulus.AMB7600.TestConditionValidator
 								return false;
 							}
 						}
-					}
-					#endregion
-
-					#region RFCase Validations
-					else if (parentMethod.Contains("RFCase_"))
-					{
-						if (condName.StartsWith("SourceFreq"))
+						else if (condName.StartsWith("Select") && parentMethod.Contains("SoftwareTrigger"))
 						{
-							double val = Convert.ToDouble(conditionObj.Value);
-							if (val <= 0)
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 19 || val > 22)
 							{
 								conditionObj.ValidationResult.IsValidatedSuccess = false;
-								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_FREQUENCY]\nSource Frequency must be greater than 0 MHz.\n";
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_TRIGGER]\nSoft trigger constants must be between 19 and 22.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("Option") && parentMethod.Contains("TriggerEdgeLevel"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 3)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_MODE]\nTrigger Mode constants must be between 0 and 3.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("IgnoreTriggerCount"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 15)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_COUNT]\nIgnore Trigger Count must be between 0 and 15.\n";
 								return false;
 							}
 						}
 					}
 					#endregion
 
+					#region IOMCase Validations
+					if (parentMethod.Contains("IOMCase_"))
+					{
+						if (condName.StartsWith("PinLogic") || condName.StartsWith("PortDirection"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 1)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_STATE]\nValue must be 0 or 1.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("PortLogic"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 255)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_PORT_LOGIC]\nIOMCase PortLogic must be between 0 and 255.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("ModuleVioMode"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 2)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_MODE]\nModuleVioMode must be 0 (3.3V), 1 (5V), or 2 (External).\n";
+								return false;
+							}
+						}
+					}
+					#endregion
+
+					#region CMCase Validations
+					else if (parentMethod.Contains("CMCase_"))
+					{
+						if (condName.StartsWith("Pin") && !condName.StartsWith("PinLogic"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 9)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_PIN]\nCMCase Pin index must be between 0 and 9.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("PinLogic"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 1)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_STATE]\nPinLogic must be 0 or 1.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("PortLogic") && parentMethod.Contains("CMDrivePort"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 1023)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_PORT_LOGIC]\nCMCase PortLogic for CMDrivePort must be between 0 and 1023.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("PortLogic") && parentMethod.Contains("CMSetPortDirection"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 1)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_DIRECTION]\nCMCase PortLogic direction must be 0 (Input) or 1 (Output).\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("TriggerEnable") || condName.StartsWith("TriggerDirection"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 255)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_TRIGGER]\nTrigger Enable/Direction bits must be between 0 and 255.\n";
+								return false;
+							}
+						}
+					}
+					#endregion
+
+					#region RFCase Validations
+					else if (parentMethod.Contains("RFCase_"))
+					{
+						if (condName.StartsWith("SourceFreq") || condName.StartsWith("MeasureFreq"))
+						{
+							double val = Convert.ToDouble(conditionObj.Value);
+							if (val <= 0)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_FREQUENCY]\nFrequency must be greater than 0 MHz.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("PlayBackMode") || condName.StartsWith("TrigPolarity") || condName.StartsWith("autoConfigSetup"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 1)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_STATE]\nValue must be 0 or 1.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("FilterOption"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 3)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_OPTION]\nFilterOption must be between 0 and 3.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("WlanModulationStandard"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 8)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_MODULATION]\nWlanModulationStandard must be between 0 and 8.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("TrigDestination"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 8)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_DESTINATION]\nTrigDestination must be between 0 and 8.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("TrigOption"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 4)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_OPTION]\nTrigOption must be between 0 and 4.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("TrigSource") && parentMethod.Contains("TriggerIn"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val < 0 || val > 9)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_SOURCE]\nTrigSource must be between 0 and 9.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("SampleRate"))
+						{
+							double val = Convert.ToDouble(conditionObj.Value);
+							if (val <= 0)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_SAMPLERATE]\nSampleRate must be greater than 0 Hz.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("PeakPercentage"))
+						{
+							double val = Convert.ToDouble(conditionObj.Value);
+							if (val < 0 || val > 100)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_PERCENTAGE]\nPeakPercentage must be between 0 and 100%.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("NumberAveraging"))
+						{
+							int val = Convert.ToInt32(conditionObj.Value);
+							if (val <= 0)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_AVERAGING]\nAveraging count must be greater than 0.\n";
+								return false;
+							}
+						}
+						else if (condName.StartsWith("ServoTolerance"))
+						{
+							double val = Convert.ToDouble(conditionObj.Value);
+							if (val <= 0)
+							{
+								conditionObj.ValidationResult.IsValidatedSuccess = false;
+								conditionObj.ValidationResult.ResultsMessage = "\n[INVALID_TOLERANCE]\nServoTolerance must be greater than 0 dB.\n";
+								return false;
+							}
+						}
+					}
+					#endregion
 					// If no explicit failure is hit, it passes.
 					conditionObj.ValidationResult.IsValidatedSuccess = true;
 					return true;

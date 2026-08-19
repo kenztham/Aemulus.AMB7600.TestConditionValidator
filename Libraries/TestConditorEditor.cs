@@ -2879,111 +2879,111 @@ namespace Aemulus.AMB7600.TestConditionValidator
 	#endregion
 	#region "Test Condition Custom Fields"
 
-	public class MeasureMode : IValidationCustomField
-	{
-		private Guid _guid;
-		private bool _enabled = true;
+	//public class MeasureMode : IValidationCustomField
+	//{
+	//	private Guid _guid;
+	//	private bool _enabled = true;
 
-		public void OnRowInitialize(string name)
-		{
-			_enabled = name.Equals("MeasureMode");
-		}
+	//	public void OnRowInitialize(string name)
+	//	{
+	//		_enabled = name.Equals("MeasureMode");
+	//	}
 
-		public MeasureMode() { _guid = Guid.NewGuid(); }
+	//	public MeasureMode() { _guid = Guid.NewGuid(); }
 
-		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
-		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
-		public Guid GUID { get { return _guid; } }
-		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
-		public string Name { get { return "MeasureMode"; } }
-		public bool UseNameAutoFill { get { return true; } }
+	//	public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+	//	public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+	//	public Guid GUID { get { return _guid; } }
+	//	public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+	//	public string Name { get { return "MeasureMode"; } }
+	//	public bool UseNameAutoFill { get { return true; } }
 
-		public Dictionary<string, string> GetValues(string FlowName)
-		{
-			return new Dictionary<string, string>();
-		}
+	//	public Dictionary<string, string> GetValues(string FlowName)
+	//	{
+	//		return new Dictionary<string, string>();
+	//	}
 
-		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
-		{
-			// Defined in ref.xlsx DMCase: 0: DVCI, 1: DICV
-			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+	//	public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+	//	{
+	//		// Defined in ref.xlsx DMCase: 0: DVCI, 1: DICV
+	//		Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
 
-			FlowValidationCustomProperty condDVCI = new FlowValidationCustomProperty
-			{
-				Unit = "Mode",
-				Prefix = UnitPrefix.None,
-				Value = 0,
-				Description = "Drive Voltage Measure Current (DVCI)",
-				DataType = Aemulus.Tech.Flow.DataType.Int32
-			};
-			_library.Add("0: DVCI", condDVCI);
+	//		FlowValidationCustomProperty condDVCI = new FlowValidationCustomProperty
+	//		{
+	//			Unit = "Mode",
+	//			Prefix = UnitPrefix.None,
+	//			Value = 0,
+	//			Description = "Drive Voltage Measure Current (DVCI)",
+	//			DataType = Aemulus.Tech.Flow.DataType.Int32
+	//		};
+	//		_library.Add("0: DVCI", condDVCI);
 
-			FlowValidationCustomProperty condDICV = new FlowValidationCustomProperty
-			{
-				Unit = "Mode",
-				Prefix = UnitPrefix.None,
-				Value = 1,
-				Description = "Drive Current Measure Voltage (DICV)",
-				DataType = Aemulus.Tech.Flow.DataType.Int32
-			};
-			_library.Add("1: DICV", condDICV);
+	//		FlowValidationCustomProperty condDICV = new FlowValidationCustomProperty
+	//		{
+	//			Unit = "Mode",
+	//			Prefix = UnitPrefix.None,
+	//			Value = 1,
+	//			Description = "Drive Current Measure Voltage (DICV)",
+	//			DataType = Aemulus.Tech.Flow.DataType.Int32
+	//		};
+	//		_library.Add("1: DICV", condDICV);
 
-			return _library;
-		}
-	}
+	//		return _library;
+	//	}
+	//}
 
-	public class SenseMode : IValidationCustomField
-	{
-		private Guid _guid;
-		private bool _enabled = true;
+	//public class SenseMode : IValidationCustomField
+	//{
+	//	private Guid _guid;
+	//	private bool _enabled = true;
 
-		public void OnRowInitialize(string name)
-		{
-			_enabled = name.Equals("SenseMode");
-		}
+	//	public void OnRowInitialize(string name)
+	//	{
+	//		_enabled = name.Equals("SenseMode");
+	//	}
 
-		public SenseMode() { _guid = Guid.NewGuid(); }
+	//	public SenseMode() { _guid = Guid.NewGuid(); }
 
-		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
-		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
-		public Guid GUID { get { return _guid; } }
-		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
-		public string Name { get { return "SenseMode"; } }
-		public bool UseNameAutoFill { get { return true; } }
+	//	public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+	//	public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+	//	public Guid GUID { get { return _guid; } }
+	//	public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+	//	public string Name { get { return "SenseMode"; } }
+	//	public bool UseNameAutoFill { get { return true; } }
 
-		public Dictionary<string, string> GetValues(string FlowName)
-		{
-			return new Dictionary<string, string>();
-		}
+	//	public Dictionary<string, string> GetValues(string FlowName)
+	//	{
+	//		return new Dictionary<string, string>();
+	//	}
 
-		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
-		{
-			// Defined in ref.xlsx DMCase: 0: Local, 1: Remote
-			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+	//	public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+	//	{
+	//		// Defined in ref.xlsx DMCase: 0: Local, 1: Remote
+	//		Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
 
-			FlowValidationCustomProperty condLocal = new FlowValidationCustomProperty
-			{
-				Unit = "Mode",
-				Prefix = UnitPrefix.None,
-				Value = 0,
-				Description = "Local Sense Mode",
-				DataType = Aemulus.Tech.Flow.DataType.Int32
-			};
-			_library.Add("0: Local", condLocal);
+	//		FlowValidationCustomProperty condLocal = new FlowValidationCustomProperty
+	//		{
+	//			Unit = "Mode",
+	//			Prefix = UnitPrefix.None,
+	//			Value = 0,
+	//			Description = "Local Sense Mode",
+	//			DataType = Aemulus.Tech.Flow.DataType.Int32
+	//		};
+	//		_library.Add("0: Local", condLocal);
 
-			FlowValidationCustomProperty condRemote = new FlowValidationCustomProperty
-			{
-				Unit = "Mode",
-				Prefix = UnitPrefix.None,
-				Value = 1,
-				Description = "Remote Sense Mode",
-				DataType = Aemulus.Tech.Flow.DataType.Int32
-			};
-			_library.Add("1: Remote", condRemote);
+	//		FlowValidationCustomProperty condRemote = new FlowValidationCustomProperty
+	//		{
+	//			Unit = "Mode",
+	//			Prefix = UnitPrefix.None,
+	//			Value = 1,
+	//			Description = "Remote Sense Mode",
+	//			DataType = Aemulus.Tech.Flow.DataType.Int32
+	//		};
+	//		_library.Add("1: Remote", condRemote);
 
-			return _library;
-		}
-	}
+	//		return _library;
+	//	}
+	//}
 
 	public class PinLogic : IValidationCustomField
 	{
@@ -3038,58 +3038,58 @@ namespace Aemulus.AMB7600.TestConditionValidator
 		}
 	}
 	
-	public class PinDirection : IValidationCustomField
-	{
-		private Guid _guid;
-		private bool _enabled = true;
+	//public class PinDirection : IValidationCustomField
+	//{
+	//	private Guid _guid;
+	//	private bool _enabled = true;
 
-		public void OnRowInitialize(string name)
-		{
-			_enabled = name.Equals("PinDirection");
-		}
+	//	public void OnRowInitialize(string name)
+	//	{
+	//		_enabled = name.Equals("PinDirection");
+	//	}
 
-		public PinDirection() { _guid = Guid.NewGuid(); }
+	//	public PinDirection() { _guid = Guid.NewGuid(); }
 
-		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
-		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
-		public Guid GUID { get { return _guid; } }
-		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
-		public string Name { get { return "PinDirection"; } }
-		public bool UseNameAutoFill { get { return true; } }
+	//	public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+	//	public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+	//	public Guid GUID { get { return _guid; } }
+	//	public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+	//	public string Name { get { return "PinDirection"; } }
+	//	public bool UseNameAutoFill { get { return true; } }
 
-		public Dictionary<string, string> GetValues(string FlowName)
-		{
-			return new Dictionary<string, string>();
-		}
+	//	public Dictionary<string, string> GetValues(string FlowName)
+	//	{
+	//		return new Dictionary<string, string>();
+	//	}
 
-		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
-		{
-			// Defined in AMB7600SR Test Library Configuration File User Manual_v1.0.xlsx
-			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+	//	public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+	//	{
+	//		// Defined in AMB7600SR Test Library Configuration File User Manual_v1.0.xlsx
+	//		Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
 
-			FlowValidationCustomProperty condInput = new FlowValidationCustomProperty
-			{
-				Unit = "Dir",
-				Prefix = UnitPrefix.None,
-				Value = 0,
-				Description = "Set Pin as Input",
-				DataType = Aemulus.Tech.Flow.DataType.Int32
-			};
-			_library.Add("0: Input", condInput);
+	//		FlowValidationCustomProperty condInput = new FlowValidationCustomProperty
+	//		{
+	//			Unit = "Dir",
+	//			Prefix = UnitPrefix.None,
+	//			Value = 0,
+	//			Description = "Set Pin as Input",
+	//			DataType = Aemulus.Tech.Flow.DataType.Int32
+	//		};
+	//		_library.Add("0: Input", condInput);
 
-			FlowValidationCustomProperty condOutput = new FlowValidationCustomProperty
-			{
-				Unit = "Dir",
-				Prefix = UnitPrefix.None,
-				Value = 1,
-				Description = "Set Pin as Output",
-				DataType = Aemulus.Tech.Flow.DataType.Int32
-			};
-			_library.Add("1: Output", condOutput);
+	//		FlowValidationCustomProperty condOutput = new FlowValidationCustomProperty
+	//		{
+	//			Unit = "Dir",
+	//			Prefix = UnitPrefix.None,
+	//			Value = 1,
+	//			Description = "Set Pin as Output",
+	//			DataType = Aemulus.Tech.Flow.DataType.Int32
+	//		};
+	//		_library.Add("1: Output", condOutput);
 
-			return _library;
-		}
-	}
+	//		return _library;
+	//	}
+	//}
 
 	public class TriggerEnable : IValidationCustomField
 	{
@@ -3477,6 +3477,925 @@ namespace Aemulus.AMB7600.TestConditionValidator
 					DataType = Aemulus.Tech.Flow.DataType.String
 				};
 				_library.Add(busName, _cond);
+			}
+			return _library;
+		}
+	}
+	#endregion
+	#region "DCCase Specific Custom Fields"
+
+	public class PinMeasure : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.StartsWith("PinMeasure");
+		}
+
+		public PinMeasure() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PinMeasure"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			// Hardcoded for example; ideally pulled via ResourceManager like PinAlias
+			string[] amapPins = { "VDD", "SCLK", "DIO1", "DIO2" };
+
+			foreach (string pin in amapPins)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty();
+				_cond.Unit = "";
+				_cond.Prefix = UnitPrefix.None;
+				_cond.Value = pin;
+				_cond.Description = "Specifies the mapped pin alias/name to measure.";
+				_cond.DataType = Aemulus.Tech.Flow.DataType.String;
+				_library.Add(pin, _cond);
+			}
+			return _library;
+		}
+	}
+
+	public class PinOn : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("PinOn");
+		}
+
+		public PinOn() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PinOn"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condOff = new FlowValidationCustomProperty();
+			condOff.Unit = "State";
+			condOff.Prefix = UnitPrefix.None;
+			condOff.Value = 0;
+			condOff.Description = "Set Pin Off";
+			condOff.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Off", condOff);
+
+			FlowValidationCustomProperty condOn = new FlowValidationCustomProperty();
+			condOn.Unit = "State";
+			condOn.Prefix = UnitPrefix.None;
+			condOn.Value = 1;
+			condOn.Description = "Set Pin On";
+			condOn.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: On", condOn);
+
+			return _library;
+		}
+	}
+
+	public class TrigMode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("TrigMode") || name.Equals("TriggerMode") || name.Equals("EdgeSetting");
+		}
+
+		public TrigMode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "TrigMode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			for (int i = 0; i <= 3; i++)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty();
+				_cond.Unit = "Mode";
+				_cond.Prefix = UnitPrefix.None;
+				_cond.Value = i;
+				_cond.Description = $"Trigger Mode/Edge Setting {i}";
+				_cond.DataType = Aemulus.Tech.Flow.DataType.Int32;
+				_library.Add($"Mode {i}", _cond);
+			}
+			return _library;
+		}
+	}
+
+	public class Mode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("Mode");
+		}
+
+		public Mode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "Mode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condV = new FlowValidationCustomProperty();
+			condV.Unit = "Mode";
+			condV.Prefix = UnitPrefix.None;
+			condV.Value = 0;
+			condV.Description = "Compare Voltage";
+			condV.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Compare V", condV);
+
+			FlowValidationCustomProperty condI = new FlowValidationCustomProperty();
+			condI.Unit = "Mode";
+			condI.Prefix = UnitPrefix.None;
+			condI.Value = 1;
+			condI.Description = "Compare Current";
+			condI.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: Compare I", condI);
+
+			return _library;
+		}
+	}
+
+	#endregion
+	#region "DMCase Specific Custom Fields"
+
+	public class MeasureMode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("MeasureMode");
+		}
+
+		public MeasureMode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "MeasureMode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condDVCI = new FlowValidationCustomProperty();
+			condDVCI.Unit = "Mode";
+			condDVCI.Prefix = UnitPrefix.None;
+			condDVCI.Value = 0;
+			condDVCI.Description = "0: Drive Voltage Measure Current (DVCI)";
+			condDVCI.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: DVCI", condDVCI);
+
+			FlowValidationCustomProperty condDICV = new FlowValidationCustomProperty();
+			condDICV.Unit = "Mode";
+			condDICV.Prefix = UnitPrefix.None;
+			condDICV.Value = 1;
+			condDICV.Description = "1: Drive Current Measure Voltage (DICV)";
+			condDICV.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: DICV", condDICV);
+
+			return _library;
+		}
+	}
+
+	public class SenseMode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("SenseMode");
+		}
+
+		public SenseMode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "SenseMode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condLocal = new FlowValidationCustomProperty();
+			condLocal.Unit = "Mode";
+			condLocal.Prefix = UnitPrefix.None;
+			condLocal.Value = 0;
+			condLocal.Description = "0: Local Sense";
+			condLocal.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Local", condLocal);
+
+			FlowValidationCustomProperty condRemote = new FlowValidationCustomProperty();
+			condRemote.Unit = "Mode";
+			condRemote.Prefix = UnitPrefix.None;
+			condRemote.Value = 1;
+			condRemote.Description = "1: Remote Sense";
+			condRemote.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: Remote", condRemote);
+
+			return _library;
+		}
+	}
+
+	public class PinDirection : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("PinDirection");
+		}
+
+		public PinDirection() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PinDirection"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condInput = new FlowValidationCustomProperty();
+			condInput.Unit = "Dir";
+			condInput.Prefix = UnitPrefix.None;
+			condInput.Value = 0;
+			condInput.Description = "0: Input";
+			condInput.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Input", condInput);
+
+			FlowValidationCustomProperty condOutput = new FlowValidationCustomProperty();
+			condOutput.Unit = "Dir";
+			condOutput.Prefix = UnitPrefix.None;
+			condOutput.Value = 1;
+			condOutput.Description = "1: Output";
+			condOutput.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: Output", condOutput);
+
+			return _library;
+		}
+	}
+
+	public class PinStatusSelect : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("PinStatusSelect");
+		}
+
+		public PinStatusSelect() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PinStatusSelect"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condHigh = new FlowValidationCustomProperty();
+			condHigh.Unit = "State";
+			condHigh.Prefix = UnitPrefix.None;
+			condHigh.Value = 0;
+			condHigh.Description = "0: Trigger during logic high";
+			condHigh.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Trigger High", condHigh);
+
+			FlowValidationCustomProperty condLow = new FlowValidationCustomProperty();
+			condLow.Unit = "State";
+			condLow.Prefix = UnitPrefix.None;
+			condLow.Value = 1;
+			condLow.Description = "1: Trigger during logic low";
+			condLow.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: Trigger Low", condLow);
+
+			return _library;
+		}
+	}
+
+	public class BooleanToggleField : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			// Reusing this class for multiple boolean fields from DMCase
+			_enabled = name.Equals("InputTermEnable") ||
+					   name.Equals("HVEnable") ||
+					   name.Equals("ActiveLoadEnable") ||
+					   name.Equals("DifferentialComparatorEnable") ||
+					   name.Equals("SweepOperation");
+		}
+
+		public BooleanToggleField() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "BooleanToggleField"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condFalse = new FlowValidationCustomProperty();
+			condFalse.Unit = "";
+			condFalse.Prefix = UnitPrefix.None;
+			condFalse.Value = false;
+			condFalse.Description = "Set to False";
+			condFalse.DataType = Aemulus.Tech.Flow.DataType.Boolean;
+			_library.Add("False", condFalse);
+
+			FlowValidationCustomProperty condTrue = new FlowValidationCustomProperty();
+			condTrue.Unit = "";
+			condTrue.Prefix = UnitPrefix.None;
+			condTrue.Value = true;
+			condTrue.Description = "Set to True";
+			condTrue.DataType = Aemulus.Tech.Flow.DataType.Boolean;
+			_library.Add("True", condTrue);
+
+			return _library;
+		}
+	}
+
+	public class Logic : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("Logic");
+		}
+
+		public Logic() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "Logic"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condLow = new FlowValidationCustomProperty();
+			condLow.Unit = "Logic";
+			condLow.Prefix = UnitPrefix.None;
+			condLow.Value = 0;
+			condLow.Description = "Logic Low (0)";
+			condLow.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Low", condLow);
+
+			FlowValidationCustomProperty condHigh = new FlowValidationCustomProperty();
+			condHigh.Unit = "Logic";
+			condHigh.Prefix = UnitPrefix.None;
+			condHigh.Value = 1;
+			condHigh.Description = "Logic High (1)";
+			condHigh.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: High", condHigh);
+
+			return _library;
+		}
+	}
+
+	#endregion
+	#region "IOMCase & CMCase Specific Custom Fields"
+
+	public class ModuleVioMode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("ModuleVioMode");
+		}
+
+		public ModuleVioMode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "ModuleVioMode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty cond33 = new FlowValidationCustomProperty();
+			cond33.Unit = "Mode";
+			cond33.Prefix = UnitPrefix.None;
+			cond33.Value = 0;
+			cond33.Description = "0: 3.3V";
+			cond33.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: 3.3V", cond33);
+
+			FlowValidationCustomProperty cond50 = new FlowValidationCustomProperty();
+			cond50.Unit = "Mode";
+			cond50.Prefix = UnitPrefix.None;
+			cond50.Value = 1;
+			cond50.Description = "1: 5V";
+			cond50.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: 5V", cond50);
+
+			FlowValidationCustomProperty condExt = new FlowValidationCustomProperty();
+			condExt.Unit = "Mode";
+			condExt.Prefix = UnitPrefix.None;
+			condExt.Value = 2;
+			condExt.Description = "2: External Input";
+			condExt.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("2: External Input", condExt);
+
+			return _library;
+		}
+	}
+
+	public class PortDirection : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("PortDirection");
+		}
+
+		public PortDirection() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PortDirection"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condInput = new FlowValidationCustomProperty();
+			condInput.Unit = "Dir";
+			condInput.Prefix = UnitPrefix.None;
+			condInput.Value = 0;
+			condInput.Description = "0: Input";
+			condInput.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Input", condInput);
+
+			FlowValidationCustomProperty condOutput = new FlowValidationCustomProperty();
+			condOutput.Unit = "Dir";
+			condOutput.Prefix = UnitPrefix.None;
+			condOutput.Value = 1;
+			condOutput.Description = "1: Output";
+			condOutput.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: Output", condOutput);
+
+			return _library;
+		}
+	}
+
+	// Overriding the previous TriggerBus to match CMCase PXES2780 specifications (AB or BC)
+	public class TriggerBusCM : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("TriggerBus");
+		}
+
+		public TriggerBusCM() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "TriggerBus"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName)
+		{
+			return new Dictionary<string, string>();
+		}
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condAB = new FlowValidationCustomProperty();
+			condAB.Unit = "";
+			condAB.Prefix = UnitPrefix.None;
+			condAB.Value = "AB";
+			condAB.Description = "Trigger Bus AB";
+			condAB.DataType = Aemulus.Tech.Flow.DataType.String;
+			_library.Add("AB", condAB);
+
+			FlowValidationCustomProperty condBC = new FlowValidationCustomProperty();
+			condBC.Unit = "";
+			condBC.Prefix = UnitPrefix.None;
+			condBC.Value = "BC";
+			condBC.Description = "Trigger Bus BC";
+			condBC.DataType = Aemulus.Tech.Flow.DataType.String;
+			_library.Add("BC", condBC);
+
+			return _library;
+		}
+	}
+
+	#endregion
+	#region "RFCase Specific Custom Fields"
+
+	public class PlayBackMode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("PlayBackMode");
+		}
+
+		public PlayBackMode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "PlayBackMode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName) { return new Dictionary<string, string>(); }
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condSingle = new FlowValidationCustomProperty();
+			condSingle.Unit = "Mode"; condSingle.Prefix = UnitPrefix.None; condSingle.Value = 0;
+			condSingle.Description = "0: Single"; condSingle.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Single", condSingle);
+
+			FlowValidationCustomProperty condCont = new FlowValidationCustomProperty();
+			condCont.Unit = "Mode"; condCont.Prefix = UnitPrefix.None; condCont.Value = 1;
+			condCont.Description = "1: Continuous"; condCont.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: Continuous", condCont);
+
+			return _library;
+		}
+	}
+
+	public class TrigPolarity : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("TrigPolarity");
+		}
+
+		public TrigPolarity() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "TrigPolarity"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName) { return new Dictionary<string, string>(); }
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			FlowValidationCustomProperty condPos = new FlowValidationCustomProperty();
+			condPos.Unit = "Polarity"; condPos.Prefix = UnitPrefix.None; condPos.Value = 0;
+			condPos.Description = "0: Positive"; condPos.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("0: Positive", condPos);
+
+			FlowValidationCustomProperty condNeg = new FlowValidationCustomProperty();
+			condNeg.Unit = "Polarity"; condNeg.Prefix = UnitPrefix.None; condNeg.Value = 1;
+			condNeg.Description = "1: Negative"; condNeg.DataType = Aemulus.Tech.Flow.DataType.Int32;
+			_library.Add("1: Negative", condNeg);
+
+			return _library;
+		}
+	}
+
+	public class FilterOption : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("FilterOption");
+		}
+
+		public FilterOption() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "FilterOption"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName) { return new Dictionary<string, string>(); }
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			string[] opts = { "HPF1", "HPF2", "HPF3", "BYPASS" };
+			for (int i = 0; i < opts.Length; i++)
+			{
+				FlowValidationCustomProperty cond = new FlowValidationCustomProperty();
+				cond.Unit = "Option"; cond.Prefix = UnitPrefix.None; cond.Value = i;
+				cond.Description = $"{i}: {opts[i]}"; cond.DataType = Aemulus.Tech.Flow.DataType.Int32;
+				_library.Add($"{i}: {opts[i]}", cond);
+			}
+			return _library;
+		}
+	}
+
+	public class SelectTxRxPath : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("SelectTxPath") || name.Equals("SelectRxPath");
+		}
+
+		public SelectTxRxPath() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "SelectTxRxPath"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName) { return new Dictionary<string, string>(); }
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			string[] paths = { "TX1", "TX2", "RX1", "RX2" };
+			foreach (string path in paths)
+			{
+				FlowValidationCustomProperty cond = new FlowValidationCustomProperty();
+				cond.Unit = ""; cond.Prefix = UnitPrefix.None; cond.Value = path;
+				cond.Description = $"Specifies Path {path}"; cond.DataType = Aemulus.Tech.Flow.DataType.String;
+				_library.Add(path, cond);
+			}
+			return _library;
+		}
+	}
+
+	public class OutputBoardLossItem : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.StartsWith("OutputBoardLossItem") || name.StartsWith("BoardLossItem");
+		}
+
+		public OutputBoardLossItem() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "OutputBoardLossItem"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName) { return new Dictionary<string, string>(); }
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			string[] items = { "MB1_OUT", "MB2_OUT", "MB3_OUT", "MB4_OUT", "HB_TRX2", "HB_OUT2" };
+
+			foreach (string item in items)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = item,
+					Description = "Specifies the Output Board Loss Item.",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(item, _cond);
+			}
+			return _library;
+		}
+	}
+
+	public class ResultDisplay : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("ResultDisplay");
+		}
+
+		public ResultDisplay() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "ResultDisplay"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName) { return new Dictionary<string, string>(); }
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			string[] options = { "Measure", "S11_Re", "S11_Im", "S21_Re", "S21_Im" };
+			foreach (string opt in options)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = opt,
+					Description = "Specifies the Result Display key.",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(opt, _cond);
+			}
+			return _library;
+		}
+	}
+
+	public class WolferMeasureMode : IValidationCustomField
+	{
+		private Guid _guid;
+		private bool _enabled = true;
+
+		public void OnRowInitialize(string name)
+		{
+			_enabled = name.Equals("MeasureMode");
+		}
+
+		public WolferMeasureMode() { _guid = Guid.NewGuid(); }
+
+		public ValidationDataType DataType { get { return ValidationDataType.Value; } }
+		public bool Enabled { get { return _enabled; } set { _enabled = true; } }
+		public Guid GUID { get { return _guid; } }
+		public ValidationItemType ItemType { get { return ValidationItemType.Condition; } }
+		public string Name { get { return "MeasureMode"; } }
+		public bool UseNameAutoFill { get { return true; } }
+
+		public Dictionary<string, string> GetValues(string FlowName) { return new Dictionary<string, string>(); }
+
+		public Dictionary<string, FlowValidationCustomProperty> GetCustomFieldValues(string flowName, FlowValidationCustomProperty condition, string methodname)
+		{
+			Dictionary<string, FlowValidationCustomProperty> _library = new Dictionary<string, FlowValidationCustomProperty>();
+
+			string[] modes = { "Bypass", "Fall", "Rise" };
+			foreach (string mode in modes)
+			{
+				FlowValidationCustomProperty _cond = new FlowValidationCustomProperty
+				{
+					Unit = "",
+					Prefix = UnitPrefix.None,
+					Value = mode,
+					Description = "Specifies the Wolfer Measure Mode.",
+					DataType = Aemulus.Tech.Flow.DataType.String
+				};
+				_library.Add(mode, _cond);
 			}
 			return _library;
 		}
