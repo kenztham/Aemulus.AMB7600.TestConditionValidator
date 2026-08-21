@@ -13,6 +13,8 @@ namespace Aemulus.AMB7600.TestConditionValidator
 	public class FT_TestConditionManager : IFlowConditions
 	{
 		private bool _enabled = true;
+        public static Site __site__ = null;
+		public static string GlobalAmapFilePath = string.Empty;
 
 		public bool IsEnabled
 		{
@@ -20,9 +22,83 @@ namespace Aemulus.AMB7600.TestConditionValidator
 			set { _enabled = true; }
 		}
 
+		#region --- CONTROL STEP MACROS ---
+		public static bool FlowStepConditionExists(string flowItemName ,string flowStepName , string conditionName)
+		{
+			// Safely check if the site and flow item exist in the current editor context
+			if (__site__ != null)
+			{
+				return __site__.Flow.FlowItems[flowItemName].FlowSteps[flowStepName].Conditions.ContainsKey(conditionName);
+				
+			}
+			return false;
+		}
+
+		public static string FlowStepConditionCast(string flowItemName ,string flowStepName, string conditionName)
+		{
+			// Safely check if the site and flow item exist in the current editor context
+			if (__site__ != null)
+			{
+				return __site__.Flow.FlowItems[flowItemName].FlowSteps[flowStepName].Conditions[conditionName][__site__].Value as string;
+			}
+			return null;
+		}
+		#endregion
+
+		#region --- TEST PARAMETER MACROS ---
+		public static bool TestParameterConditionExists(string flowItemName, string tpName, string conditionName)
+		{
+			if (__site__ != null)
+			{
+				TestItem testItem = __site__.Flow.FlowItems[flowItemName] as TestItem;
+				return testItem.TestParameters[tpName].Conditions.ContainsKey(conditionName);
+			}
+			return false;
+		}
+
+		public static string TestParameterConditionCast(string flowItemName, string tpName, string conditionName)
+		{
+			if (__site__ != null)
+			{
+				TestItem testItem = __site__.Flow.FlowItems[flowItemName] as TestItem;
+				return testItem.TestParameters[tpName].Conditions[conditionName][__site__].Value as string;
+			}
+			return null;
+		}
+		#endregion
+
+		#region --- CONTROL ITEM MACROS ---
+		public static bool ControlItemConditionExists(string flowItemName, string conditionName)
+		{
+			if (__site__ != null)
+			{
+				return __site__.Flow.FlowItems[flowItemName].Conditions.ContainsKey(conditionName);
+			}
+			return false;
+		}
+
+		public static string ControlItemConditionCast(string flowItemName, string conditionName)
+		{
+			if (__site__ != null)
+			{ 
+				return __site__.Flow.FlowItems[flowItemName].Conditions[conditionName][__site__].Value as string;
+			}
+			return null;
+		}
+		#endregion
+
 		// Global / App-Wide Conditions
 		public List<FlowValidationCustomProperty> ConditionsToAdd(Flow flow)
 		{
+			//assume single test site for wsh5600 project 
+			__site__ = flow.FlowEngine.Sites[0];
+
+			if (flow != null && flow.FlowEngine != null && flow.FlowEngine.Recipes.Count > 0)
+			{
+				// This grabs the exact .amap file assigned to the current recipe in the editor
+				GlobalAmapFilePath = flow.FlowEngine.Recipes[0].ResourceMappingFilePath;
+			}
+
 			List<FlowValidationCustomProperty> __condtoadd__ = new List<FlowValidationCustomProperty>();
 
 			if (!flow.Conditions.ContainsKey("AMB7600_DebugMode"))
@@ -40,374 +116,375 @@ namespace Aemulus.AMB7600.TestConditionValidator
 
 			if (_currentFlowItem is TestItem)
 			{
-				string methodName = ((ManagedLoader)_currentFlowItem.Loader).MethodName;
+				#region "Not in use"
+				//string methodName = ((ManagedLoader)_currentFlowItem.Loader).MethodName;
 
-				// Loop through TestParameters to inject conditions
-				foreach (TestParameter tp in ((TestItem)_currentFlowItem).TestParameters)
-				{
-					#region DCCase Test Methods
-					if (methodName.Contains("DCCase_OS"))
-					{
-						if (!tp.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
-						if (!tp.Conditions.ContainsKey("DriveCurrent")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DriveCurrent", DataType.Double, 0.001, "Drive Current."));
-						if (!tp.Conditions.ContainsKey("ClampVoltage")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ClampVoltage", DataType.Double, 3.3, "Clamp Voltage."));
-						if (!tp.Conditions.ContainsKey("Delay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Delay", DataType.Double, 0.002, "Delay in seconds."));
-					}
-					else if (methodName.Contains("DCCase_MeasureCurrent") || methodName.Contains("DCTest_MeasureVoltage"))
-					{
-						if (!tp.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
-						if (!tp.Conditions.ContainsKey("WaitSecond")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("WaitSecond", DataType.Double, 0.002, "Wait in seconds."));
-					}
-					else if (methodName.Contains("DCCase_AMMeasureBurstCurrent"))
-					{
-						if (!tp.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
-						if (!tp.Conditions.ContainsKey("Duration")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Duration", DataType.Double, 0.02, "Duration in seconds."));
-						if (!tp.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage (0~100%)."));
-					}
-					else if (methodName.Contains("DCCase_AMMeasureBurstVoltage"))
-					{
-						if (!tp.Conditions.ContainsKey("PinAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinAlias", DataType.String, "VDD", "Pin Alias."));
-						if (!tp.Conditions.ContainsKey("Duration")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Duration", DataType.Double, 0.02, "Duration in seconds."));
-						if (!tp.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage (0~100%)."));
-					}
-					else if (methodName.Contains("DCCase_DifferentialResult"))
-					{
-						if (!tp.Conditions.ContainsKey("ResultKey_a")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultKey_a", DataType.String, "Pre_Leakage", "Result Key A."));
-						if (!tp.Conditions.ContainsKey("ResultKey_b")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultKey_b", DataType.String, "Post_Leakage", "Result Key B."));
-						if (!tp.Conditions.ContainsKey("Expression")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Expression", DataType.String, "b-(a+1)", "Expression Formula."));
-						if (!tp.Conditions.ContainsKey("ResultKey_c")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultKey_c", DataType.String, "", "Optional Result Key C."));
-						if (!tp.Conditions.ContainsKey("ResultKey_d")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultKey_d", DataType.String, "", "Optional Result Key D."));
-					}
-					#endregion
+				//// Loop through TestParameters to inject conditions
+				//foreach (TestParameter tp in ((TestItem)_currentFlowItem).TestParameters)
+				//{
+				//	#region DCCase Test Methods
+				//	if (methodName.Contains("DCCase_OS"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
+				//		if (!tp.Conditions.ContainsKey("DriveCurrent")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DriveCurrent", DataType.Double, 0.001, "Drive Current."));
+				//		if (!tp.Conditions.ContainsKey("ClampVoltage")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ClampVoltage", DataType.Double, 3.3, "Clamp Voltage."));
+				//		if (!tp.Conditions.ContainsKey("Delay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Delay", DataType.Double, 0.002, "Delay in seconds."));
+				//	}
+				//	else if (methodName.Contains("DCCase_MeasureCurrent") || methodName.Contains("DCTest_MeasureVoltage"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
+				//		if (!tp.Conditions.ContainsKey("WaitSecond")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("WaitSecond", DataType.Double, 0.002, "Wait in seconds."));
+				//	}
+				//	else if (methodName.Contains("DCCase_AMMeasureBurstCurrent"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
+				//		if (!tp.Conditions.ContainsKey("Duration")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Duration", DataType.Double, 0.02, "Duration in seconds."));
+				//		if (!tp.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage (0~100%)."));
+				//	}
+				//	else if (methodName.Contains("DCCase_AMMeasureBurstVoltage"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("PinAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinAlias", DataType.String, "VDD", "Pin Alias."));
+				//		if (!tp.Conditions.ContainsKey("Duration")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Duration", DataType.Double, 0.02, "Duration in seconds."));
+				//		if (!tp.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage (0~100%)."));
+				//	}
+				//	else if (methodName.Contains("DCCase_DifferentialResult"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("ResultKey_a")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultKey_a", DataType.String, "Pre_Leakage", "Result Key A."));
+				//		if (!tp.Conditions.ContainsKey("ResultKey_b")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultKey_b", DataType.String, "Post_Leakage", "Result Key B."));
+				//		if (!tp.Conditions.ContainsKey("Expression")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Expression", DataType.String, "b-(a+1)", "Expression Formula."));
+				//		if (!tp.Conditions.ContainsKey("ResultKey_c")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultKey_c", DataType.String, "", "Optional Result Key C."));
+				//		if (!tp.Conditions.ContainsKey("ResultKey_d")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultKey_d", DataType.String, "", "Optional Result Key D."));
+				//	}
+				//	#endregion
 
-					#region DMCase Test Methods
-					if (methodName.Contains("DMCase_MIPIReadVector"))
-					{
-						if (!tp.Conditions.ContainsKey("ModuleAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ModuleAlias", DataType.String, "DM483e", "Module Alias."));
-						if (!tp.Conditions.ContainsKey("VectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("VectorFileName", DataType.String, "", "Name of the vector file (.pbin)."));
-						if (!tp.Conditions.ContainsKey("DataPinAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DataPinAlias", DataType.String, "SDATA", "Data Pin Alias."));
-						if (!tp.Conditions.ContainsKey("ChannelInputDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ChannelInputDelay", DataType.Double, 0.0, "Channel Input Delay."));
+				//	#region DMCase Test Methods
+				//	if (methodName.Contains("DMCase_MIPIReadVector"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("ModuleAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ModuleAlias", DataType.String, "DM483e", "Module Alias."));
+				//		if (!tp.Conditions.ContainsKey("VectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("VectorFileName", DataType.String, "", "Name of the vector file (.pbin)."));
+				//		if (!tp.Conditions.ContainsKey("DataPinAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DataPinAlias", DataType.String, "SDATA", "Data Pin Alias."));
+				//		if (!tp.Conditions.ContainsKey("ChannelInputDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ChannelInputDelay", DataType.Double, 0.0, "Channel Input Delay."));
 
-						// Optional Sweep Operation parameters
-						if (!tp.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SweepOperation", DataType.Boolean, false, "Enable Sweep Operation."));
-						if (!tp.Conditions.ContainsKey("StartChannelInputDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartChannelInputDelay", DataType.Double, 0.0, "Start Channel Input Delay."));
-						if (!tp.Conditions.ContainsKey("StopChannelInputDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopChannelInputDelay", DataType.Double, 30.0, "Stop Channel Input Delay."));
-						if (!tp.Conditions.ContainsKey("IncrementChannelInputDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementChannelInputDelay", DataType.Double, 1.0, "Increment Channel Input Delay."));
-					}
-					#endregion
+				//		// Optional Sweep Operation parameters
+				//		if (!tp.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SweepOperation", DataType.Boolean, false, "Enable Sweep Operation."));
+				//		if (!tp.Conditions.ContainsKey("StartChannelInputDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartChannelInputDelay", DataType.Double, 0.0, "Start Channel Input Delay."));
+				//		if (!tp.Conditions.ContainsKey("StopChannelInputDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopChannelInputDelay", DataType.Double, 30.0, "Stop Channel Input Delay."));
+				//		if (!tp.Conditions.ContainsKey("IncrementChannelInputDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementChannelInputDelay", DataType.Double, 1.0, "Increment Channel Input Delay."));
+				//	}
+				//	#endregion
 
-					#region IOMCase Methods
-					else if (methodName.Contains("IOMCase_DIODrivePin"))
-					{
-						if (!tp.Conditions.ContainsKey("PinAlias"))
-							itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinAlias", DataType.String, "DIO1", "Specifies the Pin Alias."));
+				//	#region IOMCase Methods
+				//	else if (methodName.Contains("IOMCase_DIODrivePin"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("PinAlias"))
+				//			itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinAlias", DataType.String, "DIO1", "Specifies the Pin Alias."));
 
-						if (!tp.Conditions.ContainsKey("PinLogic"))
-							itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinLogic", DataType.Int32, 0, "Pin Logic Level (0 or 1)."));
-					}
-					else if (methodName.Contains("IOMCase_DIODrivePort"))
-					{
-						if (!tp.Conditions.ContainsKey("PortAlias"))
-							itemCollection.AddToTestParameter(tp.ID, CreateCondition("PortAlias", DataType.String, "Port1", "Specifies the Port Alias."));
+				//		if (!tp.Conditions.ContainsKey("PinLogic"))
+				//			itemCollection.AddToTestParameter(tp.ID, CreateCondition("PinLogic", DataType.Int32, 0, "Pin Logic Level (0 or 1)."));
+				//	}
+				//	else if (methodName.Contains("IOMCase_DIODrivePort"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("PortAlias"))
+				//			itemCollection.AddToTestParameter(tp.ID, CreateCondition("PortAlias", DataType.String, "Port1", "Specifies the Port Alias."));
 
-						if (!tp.Conditions.ContainsKey("PortLogic"))
-							itemCollection.AddToTestParameter(tp.ID, CreateCondition("PortLogic", DataType.Int32, 0, "Port Logic Value (0~255)."));
-					}
-					#endregion
+				//		if (!tp.Conditions.ContainsKey("PortLogic"))
+				//			itemCollection.AddToTestParameter(tp.ID, CreateCondition("PortLogic", DataType.Int32, 0, "Port Logic Value (0~255)."));
+				//	}
+				//	#endregion
 
-					#region RFCase Test Methods
-					else if (methodName.Contains("RFCase_MeasureChannelFast"))
-					{
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_MeasureChannelIQ"))
-					{
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
-						if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_MeasureChannel"))
-					{
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_MeasureIIP3"))
-					{
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("TwoToneFrequencySpacing")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TwoToneFrequencySpacing", DataType.Double, 1.0, "Spacing (MHz)."));
-						if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
-						if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem_2")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem_2", DataType.String, "MB1_OUT", "Board Loss 2."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem_3")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem_3", DataType.String, "MB1_OUT", "Board Loss 3."));
-						if (!tp.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SweepOperation", DataType.Boolean, true, "Enable Sweep."));
-						if (!tp.Conditions.ContainsKey("StartSweepFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSweepFreq", DataType.Double, 1998.0, "Start Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("StopSweepFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSweepFreq", DataType.Double, 2002.0, "Stop Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("IncrementFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementFreq", DataType.Double, 0.01, "Increment Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_MeasureBurstPower"))
-					{
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("TriggerVectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TriggerVectorFileName", DataType.String, "MB1_LPM_Rise", "Trigger Vector File."));
-						if (!tp.Conditions.ContainsKey("InitVectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InitVectorFileName", DataType.String, "MB1_LPM_Init", "Init Vector File."));
-						if (!tp.Conditions.ContainsKey("DmModuleAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DmModuleAlias", DataType.String, "DM483e", "DM Module."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
-						if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
-						if (!tp.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage."));
-						if (!tp.Conditions.ContainsKey("DelayAfterInitVector")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DelayAfterInitVector", DataType.Double, 0.001, "Delay (s)."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Board Loss Item."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-					}
-					else if (methodName.Contains("RFCase_MeasureSwitchingTime"))
-					{
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("TriggerVectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TriggerVectorFileName", DataType.String, "MB1_LPM_Rise", "Trigger Vector File."));
-						if (!tp.Conditions.ContainsKey("InitVectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InitVectorFileName", DataType.String, "MB1_LPM_Init", "Init Vector File."));
-						if (!tp.Conditions.ContainsKey("DmModuleAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DmModuleAlias", DataType.String, "DM483e", "DM Module."));
-						if (!tp.Conditions.ContainsKey("MeasureMode")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureMode", DataType.String, "Fall", "Measure Mode (Fall/Rise)."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
-						if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
-						if (!tp.Conditions.ContainsKey("DelayAfterInitVector")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DelayAfterInitVector", DataType.Double, 0.001, "Delay (s)."));
-						if (!tp.Conditions.ContainsKey("ThresholdUncertainty")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ThresholdUncertainty", DataType.Double, 0.0, "Threshold Uncertainty."));
-						if (!tp.Conditions.ContainsKey("DigitizerTriggerDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DigitizerTriggerDelay", DataType.Double, 0.0, "Digitizer Trigger Delay."));
-						if (!tp.Conditions.ContainsKey("NumberAveragingInit")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("NumberAveragingInit", DataType.Int32, 10, "Averaging Init."));
-						if (!tp.Conditions.ContainsKey("NumberAveragingFinal")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("NumberAveragingFinal", DataType.Int32, 10, "Averaging Final."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Board Loss Item."));
-					}
-					else if (methodName.Contains("RFCase_MeasureSParamIQ"))
-					{
-						if (!tp.Conditions.ContainsKey("Channel_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Channel_0", DataType.String, "RF5", "Channel 0."));
-						if (!tp.Conditions.ContainsKey("Channel_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Channel_1", DataType.String, "RF6", "Channel 1."));
-						if (!tp.Conditions.ContainsKey("SourcePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourcePower", DataType.Double, -10.0, "Source Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, 0.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
-						if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
-						if (!tp.Conditions.ContainsKey("PreAmpOn")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PreAmpOn", DataType.Boolean, true, "Pre Amp On."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay (s)."));
-						if (!tp.Conditions.ContainsKey("BoardLossItem_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("BoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
-						if (!tp.Conditions.ContainsKey("BoardLossItem_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("BoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
-						if (!tp.Conditions.ContainsKey("ExtAtt_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ExtAtt_1", DataType.Double, 0.0, "Ext Att 1."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "S11_Re", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_MeasureSParam"))
-					{
-						if (!tp.Conditions.ContainsKey("Channel_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Channel_0", DataType.String, "RF5", "Channel 0."));
-						if (!tp.Conditions.ContainsKey("Channel_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Channel_1", DataType.String, "RF6", "Channel 1."));
-						if (!tp.Conditions.ContainsKey("SourcePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourcePower", DataType.Double, -10.0, "Source Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, 0.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay (s)."));
-						if (!tp.Conditions.ContainsKey("BoardLossItem_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("BoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
-						if (!tp.Conditions.ContainsKey("BoardLossItem_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("BoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
-						if (!tp.Conditions.ContainsKey("ExtAtt_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ExtAtt_1", DataType.Double, 0.0, "Ext Att 1."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "S11_Re", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_P1dB_DirectSearch"))
-					{
-						if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("ReferenceGainItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ReferenceGainItem", DataType.String, "PowerServoBinarySearch_Gain", "Reference Gain Item."));
-						if (!tp.Conditions.ContainsKey("TargetPoutP1dbMin")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPoutP1dbMin", DataType.Double, 29.5, "Target Pout."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
-						if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-						if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_P1dB_BinarySearch"))
-					{
-						if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("Gain")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Gain", DataType.Double, 28.0, "Gain (dB)."));
-						if (!tp.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
-						if (!tp.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
-						if (!tp.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Servo Count."));
-						if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
-						if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Servo Tolerance."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Board Loss."));
-						if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Board Loss."));
-						if (!tp.Conditions.ContainsKey("ReferenceGainItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ReferenceGainItem", DataType.String, "PowerServoBinarySearch_Gain", "Reference Gain Item."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-						if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_PowerServo_BinarySearch"))
-					{
-						if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
-						if (!tp.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
-						if (!tp.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
-						if (!tp.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Servo Count."));
-						if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
-						if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Servo Tolerance."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Board Loss."));
-						if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Board Loss."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-						if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_PowerServo_LinearSearch"))
-					{
-						if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
-						if (!tp.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
-						if (!tp.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
-						if (!tp.Conditions.ContainsKey("SourceIncrement")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceIncrement", DataType.Double, 0.1, "Source Increment."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
-						if (!tp.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Servo Count."));
-						if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
-						if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Servo Tolerance."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Board Loss."));
-						if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Board Loss."));
-						if (!tp.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SweepOperation", DataType.Boolean, true, "Sweep Operation."));
-						if (!tp.Conditions.ContainsKey("TypGainSweepOperation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TypGainSweepOperation", DataType.Double, 28.0, "Typ Gain Sweep Operation."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-						if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_PowerServo"))
-					{
-						if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("Gain")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Gain", DataType.Double, 28.0, "Gain (dB)."));
-						if (!tp.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
-						if (!tp.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Servo Count."));
-						if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
-						if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Servo Tolerance."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Board Loss."));
-						if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Board Loss."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-						if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_ReadEvmAsync"))
-					{
-						// No conditions
-					}
-					else if (methodName.Contains("RFCase_ReadEvm"))
-					{
-						// No conditions
-					}
-					else if (methodName.Contains("RFCase_ReadSemAsyn"))
-					{
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "SemData_0", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_ReadSem"))
-					{
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "SemData_0", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_WlanPowerServo"))
-					{
-						if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("Freq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Freq", DataType.Double, 2000.0, "Freq."));
-						if (!tp.Conditions.ContainsKey("SourcePin")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourcePin", DataType.Double, -20.0, "Source Pin."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -28.0, "Measure Power."));
-						if (!tp.Conditions.ContainsKey("TargetPower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPower", DataType.Double, -30.0, "Target Power."));
-						if (!tp.Conditions.ContainsKey("ServoEnable")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoEnable", DataType.Boolean, true, "Servo Enable."));
-						if (!tp.Conditions.ContainsKey("WlanModulationStandard")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("WlanModulationStandard", DataType.Int32, 2, "Modulation Std."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
-						if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-						if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
-						if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
-						if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Delay."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
-					}
-					else if (methodName.Contains("RFCase_WlanResidualEVM"))
-					{
-						if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("StartFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartFreq", DataType.Double, 2400.0, "Start Freq."));
-						if (!tp.Conditions.ContainsKey("StopFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopFreq", DataType.Double, 2500.0, "Stop Freq."));
-						if (!tp.Conditions.ContainsKey("IncrementFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementFreq", DataType.Double, 100.0, "Increment Freq."));
-						if (!tp.Conditions.ContainsKey("StartTargetPower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartTargetPower", DataType.Double, -10.0, "Start Target Power."));
-						if (!tp.Conditions.ContainsKey("StopTargetPower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopTargetPower", DataType.Double, 0.0, "Stop Target Power."));
-						if (!tp.Conditions.ContainsKey("IncrementTargetPower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementTargetPower", DataType.Double, 1.0, "Inc Target Power."));
-						if (!tp.Conditions.ContainsKey("StartMeasureLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartMeasureLevel", DataType.Double, 0.0, "Start Measure Level."));
-						if (!tp.Conditions.ContainsKey("StopMeasureLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopMeasureLevel", DataType.Double, 20.0, "Stop Measure Level."));
-						if (!tp.Conditions.ContainsKey("IncrementMeasureLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementMeasureLevel", DataType.Double, 5.0, "Inc Measure Level."));
-						if (!tp.Conditions.ContainsKey("StartSourceAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSourceAtt", DataType.Double, 0.0, "Start Source Att."));
-						if (!tp.Conditions.ContainsKey("StopSourceAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSourceAtt", DataType.Double, 10.0, "Stop Source Att."));
-						if (!tp.Conditions.ContainsKey("IncrementSourceAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementSourceAtt", DataType.Double, 10.0, "Inc Source Att."));
-						if (!tp.Conditions.ContainsKey("WlanModulationStandard")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("WlanModulationStandard", DataType.Int32, 2, "WLAN Mod."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
-						if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-						if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
-						if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
-						if (!tp.Conditions.ContainsKey("Setting_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_0", DataType.Int32, 1, "Setting 0."));
-						if (!tp.Conditions.ContainsKey("Setting_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_1", DataType.Int32, 0, "Setting 1."));
-						if (!tp.Conditions.ContainsKey("Setting_2")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_2", DataType.Int32, 1, "Setting 2."));
-						if (!tp.Conditions.ContainsKey("Setting_3")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_3", DataType.Int32, 1, "Setting 3."));
-						if (!tp.Conditions.ContainsKey("Setting_4")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_4", DataType.Int32, 0, "Setting 4."));
-					}
-					else if (methodName.Contains("RFCase_WoferMeasureChannel"))
-					{
-						if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
-						if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
-						if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
-						if (!tp.Conditions.ContainsKey("MeasureMode")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureMode", DataType.String, "Bypass", "Measure Mode."));
-						if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Delay."));
-						if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter."));
-						if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Loss."));
-						if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
-						if (!tp.Conditions.ContainsKey("MeasureIQ")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureIQ", DataType.Boolean, true, "Measure IQ."));
-						if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate."));
-						if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
-						if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
-					}
-					#endregion
-				}
-
+				//	#region RFCase Test Methods
+				//	else if (methodName.Contains("RFCase_MeasureChannelFast"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_MeasureChannelIQ"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_MeasureChannel"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_MeasureIIP3"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("TwoToneFrequencySpacing")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TwoToneFrequencySpacing", DataType.Double, 1.0, "Spacing (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem_2")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem_2", DataType.String, "MB1_OUT", "Board Loss 2."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem_3")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem_3", DataType.String, "MB1_OUT", "Board Loss 3."));
+				//		if (!tp.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SweepOperation", DataType.Boolean, true, "Enable Sweep."));
+				//		if (!tp.Conditions.ContainsKey("StartSweepFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSweepFreq", DataType.Double, 1998.0, "Start Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("StopSweepFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSweepFreq", DataType.Double, 2002.0, "Stop Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("IncrementFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementFreq", DataType.Double, 0.01, "Increment Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_MeasureBurstPower"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("TriggerVectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TriggerVectorFileName", DataType.String, "MB1_LPM_Rise", "Trigger Vector File."));
+				//		if (!tp.Conditions.ContainsKey("InitVectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InitVectorFileName", DataType.String, "MB1_LPM_Init", "Init Vector File."));
+				//		if (!tp.Conditions.ContainsKey("DmModuleAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DmModuleAlias", DataType.String, "DM483e", "DM Module."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+				//		if (!tp.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage."));
+				//		if (!tp.Conditions.ContainsKey("DelayAfterInitVector")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DelayAfterInitVector", DataType.Double, 0.001, "Delay (s)."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Board Loss Item."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//	}
+				//	else if (methodName.Contains("RFCase_MeasureSwitchingTime"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("TriggerVectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TriggerVectorFileName", DataType.String, "MB1_LPM_Rise", "Trigger Vector File."));
+				//		if (!tp.Conditions.ContainsKey("InitVectorFileName")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InitVectorFileName", DataType.String, "MB1_LPM_Init", "Init Vector File."));
+				//		if (!tp.Conditions.ContainsKey("DmModuleAlias")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DmModuleAlias", DataType.String, "DM483e", "DM Module."));
+				//		if (!tp.Conditions.ContainsKey("MeasureMode")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureMode", DataType.String, "Fall", "Measure Mode (Fall/Rise)."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+				//		if (!tp.Conditions.ContainsKey("DelayAfterInitVector")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DelayAfterInitVector", DataType.Double, 0.001, "Delay (s)."));
+				//		if (!tp.Conditions.ContainsKey("ThresholdUncertainty")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ThresholdUncertainty", DataType.Double, 0.0, "Threshold Uncertainty."));
+				//		if (!tp.Conditions.ContainsKey("DigitizerTriggerDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("DigitizerTriggerDelay", DataType.Double, 0.0, "Digitizer Trigger Delay."));
+				//		if (!tp.Conditions.ContainsKey("NumberAveragingInit")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("NumberAveragingInit", DataType.Int32, 10, "Averaging Init."));
+				//		if (!tp.Conditions.ContainsKey("NumberAveragingFinal")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("NumberAveragingFinal", DataType.Int32, 10, "Averaging Final."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Board Loss Item."));
+				//	}
+				//	else if (methodName.Contains("RFCase_MeasureSParamIQ"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("Channel_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Channel_0", DataType.String, "RF5", "Channel 0."));
+				//		if (!tp.Conditions.ContainsKey("Channel_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Channel_1", DataType.String, "RF6", "Channel 1."));
+				//		if (!tp.Conditions.ContainsKey("SourcePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourcePower", DataType.Double, -10.0, "Source Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, 0.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+				//		if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+				//		if (!tp.Conditions.ContainsKey("PreAmpOn")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("PreAmpOn", DataType.Boolean, true, "Pre Amp On."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay (s)."));
+				//		if (!tp.Conditions.ContainsKey("BoardLossItem_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("BoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
+				//		if (!tp.Conditions.ContainsKey("BoardLossItem_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("BoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
+				//		if (!tp.Conditions.ContainsKey("ExtAtt_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ExtAtt_1", DataType.Double, 0.0, "Ext Att 1."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "S11_Re", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_MeasureSParam"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("Channel_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Channel_0", DataType.String, "RF5", "Channel 0."));
+				//		if (!tp.Conditions.ContainsKey("Channel_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Channel_1", DataType.String, "RF6", "Channel 1."));
+				//		if (!tp.Conditions.ContainsKey("SourcePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourcePower", DataType.Double, -10.0, "Source Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, 0.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay (s)."));
+				//		if (!tp.Conditions.ContainsKey("BoardLossItem_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("BoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
+				//		if (!tp.Conditions.ContainsKey("BoardLossItem_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("BoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
+				//		if (!tp.Conditions.ContainsKey("ExtAtt_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ExtAtt_1", DataType.Double, 0.0, "Ext Att 1."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "S11_Re", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_P1dB_DirectSearch"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("ReferenceGainItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ReferenceGainItem", DataType.String, "PowerServoBinarySearch_Gain", "Reference Gain Item."));
+				//		if (!tp.Conditions.ContainsKey("TargetPoutP1dbMin")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPoutP1dbMin", DataType.Double, 29.5, "Target Pout."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
+				//		if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_P1dB_BinarySearch"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("Gain")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Gain", DataType.Double, 28.0, "Gain (dB)."));
+				//		if (!tp.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
+				//		if (!tp.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
+				//		if (!tp.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Servo Count."));
+				//		if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
+				//		if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Servo Tolerance."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("ReferenceGainItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ReferenceGainItem", DataType.String, "PowerServoBinarySearch_Gain", "Reference Gain Item."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_PowerServo_BinarySearch"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
+				//		if (!tp.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
+				//		if (!tp.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
+				//		if (!tp.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Servo Count."));
+				//		if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
+				//		if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Servo Tolerance."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_PowerServo_LinearSearch"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
+				//		if (!tp.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
+				//		if (!tp.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
+				//		if (!tp.Conditions.ContainsKey("SourceIncrement")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceIncrement", DataType.Double, 0.1, "Source Increment."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
+				//		if (!tp.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Servo Count."));
+				//		if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
+				//		if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Servo Tolerance."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SweepOperation", DataType.Boolean, true, "Sweep Operation."));
+				//		if (!tp.Conditions.ContainsKey("TypGainSweepOperation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TypGainSweepOperation", DataType.Double, 28.0, "Typ Gain Sweep Operation."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_PowerServo"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("Gain")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Gain", DataType.Double, 28.0, "Gain (dB)."));
+				//		if (!tp.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter Option."));
+				//		if (!tp.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Servo Count."));
+				//		if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay."));
+				//		if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Servo Tolerance."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Board Loss."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_ReadEvmAsync"))
+				//	{
+				//		// No conditions
+				//	}
+				//	else if (methodName.Contains("RFCase_ReadEvm"))
+				//	{
+				//		// No conditions
+				//	}
+				//	else if (methodName.Contains("RFCase_ReadSemAsyn"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "SemData_0", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_ReadSem"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "SemData_0", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_WlanPowerServo"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("Freq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Freq", DataType.Double, 2000.0, "Freq."));
+				//		if (!tp.Conditions.ContainsKey("SourcePin")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourcePin", DataType.Double, -20.0, "Source Pin."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -28.0, "Measure Power."));
+				//		if (!tp.Conditions.ContainsKey("TargetPower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("TargetPower", DataType.Double, -30.0, "Target Power."));
+				//		if (!tp.Conditions.ContainsKey("ServoEnable")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoEnable", DataType.Boolean, true, "Servo Enable."));
+				//		if (!tp.Conditions.ContainsKey("WlanModulationStandard")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("WlanModulationStandard", DataType.Int32, 2, "Modulation Std."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
+				//		if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Attenuation."));
+				//		if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Delay."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+				//	}
+				//	else if (methodName.Contains("RFCase_WlanResidualEVM"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("StartFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartFreq", DataType.Double, 2400.0, "Start Freq."));
+				//		if (!tp.Conditions.ContainsKey("StopFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopFreq", DataType.Double, 2500.0, "Stop Freq."));
+				//		if (!tp.Conditions.ContainsKey("IncrementFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementFreq", DataType.Double, 100.0, "Increment Freq."));
+				//		if (!tp.Conditions.ContainsKey("StartTargetPower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartTargetPower", DataType.Double, -10.0, "Start Target Power."));
+				//		if (!tp.Conditions.ContainsKey("StopTargetPower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopTargetPower", DataType.Double, 0.0, "Stop Target Power."));
+				//		if (!tp.Conditions.ContainsKey("IncrementTargetPower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementTargetPower", DataType.Double, 1.0, "Inc Target Power."));
+				//		if (!tp.Conditions.ContainsKey("StartMeasureLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartMeasureLevel", DataType.Double, 0.0, "Start Measure Level."));
+				//		if (!tp.Conditions.ContainsKey("StopMeasureLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopMeasureLevel", DataType.Double, 20.0, "Stop Measure Level."));
+				//		if (!tp.Conditions.ContainsKey("IncrementMeasureLevel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementMeasureLevel", DataType.Double, 5.0, "Inc Measure Level."));
+				//		if (!tp.Conditions.ContainsKey("StartSourceAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StartSourceAtt", DataType.Double, 0.0, "Start Source Att."));
+				//		if (!tp.Conditions.ContainsKey("StopSourceAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("StopSourceAtt", DataType.Double, 10.0, "Stop Source Att."));
+				//		if (!tp.Conditions.ContainsKey("IncrementSourceAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("IncrementSourceAtt", DataType.Double, 10.0, "Inc Source Att."));
+				//		if (!tp.Conditions.ContainsKey("WlanModulationStandard")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("WlanModulationStandard", DataType.Int32, 2, "WLAN Mod."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
+				//		if (!tp.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
+				//		if (!tp.Conditions.ContainsKey("Setting_0")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_0", DataType.Int32, 1, "Setting 0."));
+				//		if (!tp.Conditions.ContainsKey("Setting_1")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_1", DataType.Int32, 0, "Setting 1."));
+				//		if (!tp.Conditions.ContainsKey("Setting_2")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_2", DataType.Int32, 1, "Setting 2."));
+				//		if (!tp.Conditions.ContainsKey("Setting_3")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_3", DataType.Int32, 1, "Setting 3."));
+				//		if (!tp.Conditions.ContainsKey("Setting_4")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("Setting_4", DataType.Int32, 0, "Setting 4."));
+				//	}
+				//	else if (methodName.Contains("RFCase_WoferMeasureChannel"))
+				//	{
+				//		if (!tp.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+				//		if (!tp.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+				//		if (!tp.Conditions.ContainsKey("MeasureMode")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureMode", DataType.String, "Bypass", "Measure Mode."));
+				//		if (!tp.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Delay."));
+				//		if (!tp.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter."));
+				//		if (!tp.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Loss."));
+				//		if (!tp.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+				//		if (!tp.Conditions.ContainsKey("MeasureIQ")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("MeasureIQ", DataType.Boolean, true, "Measure IQ."));
+				//		if (!tp.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate."));
+				//		if (!tp.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+				//		if (!tp.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestParameter(tp.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
+				//	}
+				//	#endregion
+				#endregion
+			
 				foreach (AFlowItem fs in ((TestItem)_currentFlowItem).FlowSteps)
 				{
 					if (fs is ControlStep)
@@ -800,6 +877,362 @@ namespace Aemulus.AMB7600.TestConditionValidator
 								if (!cs.Conditions.ContainsKey("Coupler_CH")) itemCollection.AddtoControlStep(cs.ID, CreateCondition("Coupler_CH", DataType.String, "RF2", "Coupler Channel."));
 							}
 							#endregion
+						}
+					}
+					else if (fs is TestStep)
+					{
+						TestStep ts = fs as TestStep;
+						if (ts != null)
+						{
+							TestParameter tp = ts.TestParameter;
+
+							// Ensure the tp is not null before checking its keys
+							if (tp != null)
+							{
+								#region DCCase Test Methods
+								if (tp.Conditions.ContainsKey("DCCase_OS"))
+								{
+									if (!ts.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
+									if (!ts.Conditions.ContainsKey("DriveCurrent")) itemCollection.AddToTestStep(ts.ID, CreateCondition("DriveCurrent", DataType.Double, 0.001, "Drive Current."));
+									if (!ts.Conditions.ContainsKey("ClampVoltage")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ClampVoltage", DataType.Double, 3.3, "Clamp Voltage."));
+									if (!ts.Conditions.ContainsKey("Delay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Delay", DataType.Double, 0.002, "Delay in seconds."));
+								}
+								else if (tp.Conditions.ContainsKey("DCCase_MeasureCurrent"))
+								{
+									if (!ts.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
+									if (!ts.Conditions.ContainsKey("WaitSecond")) itemCollection.AddToTestStep(ts.ID, CreateCondition("WaitSecond", DataType.Double, 0.002, "Wait in seconds."));
+								}
+								else if (tp.Conditions.ContainsKey("DCTest_MeasureVoltage"))
+								{
+									if (!ts.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
+									if (!ts.Conditions.ContainsKey("WaitSecond")) itemCollection.AddToTestStep(ts.ID, CreateCondition("WaitSecond", DataType.Double, 0.002, "Wait in seconds."));
+								}
+								else if (tp.Conditions.ContainsKey("DCCase_AMMeasureBurstCurrent"))
+								{
+									if (!ts.Conditions.ContainsKey("PinMeasure")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PinMeasure", DataType.String, "VDD", "Pin to Measure."));
+									if (!ts.Conditions.ContainsKey("Duration")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Duration", DataType.Double, 0.02, "Duration in seconds."));
+									if (!ts.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage (0~100%)."));
+								}
+								else if (tp.Conditions.ContainsKey("DCCase_AMMeasureBurstVoltage"))
+								{
+									if (!ts.Conditions.ContainsKey("PinAlias")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PinAlias", DataType.String, "VDD", "Pin Alias."));
+									if (!ts.Conditions.ContainsKey("Duration")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Duration", DataType.Double, 0.02, "Duration in seconds."));
+									if (!ts.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage (0~100%)."));
+								}
+								else if (tp.Conditions.ContainsKey("DCCase_DifferentialResult"))
+								{
+									if (!ts.Conditions.ContainsKey("ResultKey_a")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultKey_a", DataType.String, "Pre_Leakage", "Result Key A."));
+									if (!ts.Conditions.ContainsKey("ResultKey_b")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultKey_b", DataType.String, "Post_Leakage", "Result Key B."));
+									if (!ts.Conditions.ContainsKey("Expression")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Expression", DataType.String, "b-(a+1)", "Expression Formula."));
+									if (!ts.Conditions.ContainsKey("ResultKey_c")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultKey_c", DataType.String, "", "Optional Result Key C."));
+									if (!ts.Conditions.ContainsKey("ResultKey_d")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultKey_d", DataType.String, "", "Optional Result Key D."));
+								}
+								#endregion
+
+								#region DMCase Test Methods
+								else if (tp.Conditions.ContainsKey("DMCase_MIPIReadVector"))
+								{
+									if (!ts.Conditions.ContainsKey("ModuleAlias")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ModuleAlias", DataType.String, "DM483e", "Module Alias."));
+									if (!ts.Conditions.ContainsKey("VectorFileName")) itemCollection.AddToTestStep(ts.ID, CreateCondition("VectorFileName", DataType.String, "", "Name of the vector file (.pbin)."));
+									if (!ts.Conditions.ContainsKey("DataPinAlias")) itemCollection.AddToTestStep(ts.ID, CreateCondition("DataPinAlias", DataType.String, "SDATA", "Data Pin Alias."));
+									if (!ts.Conditions.ContainsKey("ChannelInputDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ChannelInputDelay", DataType.Double, 0.0, "Channel Input Delay."));
+									if (!ts.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SweepOperation", DataType.Boolean, false, "Enable Sweep Operation."));
+									if (!ts.Conditions.ContainsKey("StartChannelInputDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartChannelInputDelay", DataType.Double, 0.0, "Start Channel Input Delay."));
+									if (!ts.Conditions.ContainsKey("StopChannelInputDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopChannelInputDelay", DataType.Double, 30.0, "Stop Channel Input Delay."));
+									if (!ts.Conditions.ContainsKey("IncrementChannelInputDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("IncrementChannelInputDelay", DataType.Double, 1.0, "Increment Channel Input Delay."));
+								}
+								#endregion
+
+								#region RFCase Test Methods
+								else if (tp.Conditions.ContainsKey("RFCase_MeasureChannelFast"))
+								{
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_MeasureChannelIQ"))
+								{
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+									if (!ts.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_MeasureChannel"))
+								{
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Board Loss Item."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Attenuation."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_MeasureIIP3"))
+								{
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("TwoToneFrequencySpacing")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TwoToneFrequencySpacing", DataType.Double, 1.0, "Spacing (MHz)."));
+									if (!ts.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+									if (!ts.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Measure Delay (s)."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "0:HP1, 1:HPF2, 2:HPF3, 3:BYPASS."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem_0")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem_1")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem_2")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem_2", DataType.String, "MB1_OUT", "Board Loss 2."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem_3")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem_3", DataType.String, "MB1_OUT", "Board Loss 3."));
+									if (!ts.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SweepOperation", DataType.Boolean, true, "Enable Sweep."));
+									if (!ts.Conditions.ContainsKey("StartSweepFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartSweepFreq", DataType.Double, 1998.0, "Start Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("StopSweepFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopSweepFreq", DataType.Double, 2002.0, "Stop Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("IncrementFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("IncrementFreq", DataType.Double, 0.01, "Increment Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result Display."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_MeasureBurstPower"))
+								{
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("TriggerVectorFileName")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TriggerVectorFileName", DataType.String, "MB1_LPM_Rise", "Trigger Vector File."));
+									if (!ts.Conditions.ContainsKey("InitVectorFileName")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InitVectorFileName", DataType.String, "MB1_LPM_Init", "Init Vector File."));
+									if (!ts.Conditions.ContainsKey("DmModuleAlias")) itemCollection.AddToTestStep(ts.ID, CreateCondition("DmModuleAlias", DataType.String, "DM483e", "DM Module."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+									if (!ts.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+									if (!ts.Conditions.ContainsKey("PeakPercentage")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PeakPercentage", DataType.Double, 50.0, "Peak Percentage."));
+									if (!ts.Conditions.ContainsKey("DelayAfterInitVector")) itemCollection.AddToTestStep(ts.ID, CreateCondition("DelayAfterInitVector", DataType.Double, 0.001, "Delay (s)."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Board Loss Item."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_MeasureSwitchingTime"))
+								{
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("TriggerVectorFileName")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TriggerVectorFileName", DataType.String, "MB1_LPM_Rise", "Trigger Vector File."));
+									if (!ts.Conditions.ContainsKey("InitVectorFileName")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InitVectorFileName", DataType.String, "MB1_LPM_Init", "Init Vector File."));
+									if (!ts.Conditions.ContainsKey("DmModuleAlias")) itemCollection.AddToTestStep(ts.ID, CreateCondition("DmModuleAlias", DataType.String, "DM483e", "DM Module."));
+									if (!ts.Conditions.ContainsKey("MeasureMode")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureMode", DataType.String, "Fall", "Fall or Rise."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+									if (!ts.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+									if (!ts.Conditions.ContainsKey("DelayAfterInitVector")) itemCollection.AddToTestStep(ts.ID, CreateCondition("DelayAfterInitVector", DataType.Double, 0.001, "Delay (s)."));
+									if (!ts.Conditions.ContainsKey("ThresholdUncertainty")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ThresholdUncertainty", DataType.Double, 0.0, "Threshold."));
+									if (!ts.Conditions.ContainsKey("DigitizerTriggerDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("DigitizerTriggerDelay", DataType.Double, 0.0, "Digitizer Delay."));
+									if (!ts.Conditions.ContainsKey("NumberAveragingInit")) itemCollection.AddToTestStep(ts.ID, CreateCondition("NumberAveragingInit", DataType.Int32, 10, "Averaging Init."));
+									if (!ts.Conditions.ContainsKey("NumberAveragingFinal")) itemCollection.AddToTestStep(ts.ID, CreateCondition("NumberAveragingFinal", DataType.Int32, 10, "Averaging Final."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Board Loss Item."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_MeasureSParamIQ"))
+								{
+									if (!ts.Conditions.ContainsKey("Channel_0")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Channel_0", DataType.String, "RF5", "Channel 0."));
+									if (!ts.Conditions.ContainsKey("Channel_1")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Channel_1", DataType.String, "RF6", "Channel 1."));
+									if (!ts.Conditions.ContainsKey("SourcePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourcePower", DataType.Double, -10.0, "Source Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, 0.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate (Hz)."));
+									if (!ts.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+									if (!ts.Conditions.ContainsKey("PreAmpOn")) itemCollection.AddToTestStep(ts.ID, CreateCondition("PreAmpOn", DataType.Boolean, true, "Pre Amp On."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay (s)."));
+									if (!ts.Conditions.ContainsKey("BoardLossItem_0")) itemCollection.AddToTestStep(ts.ID, CreateCondition("BoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
+									if (!ts.Conditions.ContainsKey("BoardLossItem_1")) itemCollection.AddToTestStep(ts.ID, CreateCondition("BoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
+									if (!ts.Conditions.ContainsKey("ExtAtt_1")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ExtAtt_1", DataType.Double, 0.0, "Ext Att 1."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "S11_Re", "Result Display."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_MeasureSParam"))
+								{
+									if (!ts.Conditions.ContainsKey("Channel_0")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Channel_0", DataType.String, "RF5", "Channel 0."));
+									if (!ts.Conditions.ContainsKey("Channel_1")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Channel_1", DataType.String, "RF6", "Channel 1."));
+									if (!ts.Conditions.ContainsKey("SourcePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourcePower", DataType.Double, -10.0, "Source Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, 0.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Measure Delay (s)."));
+									if (!ts.Conditions.ContainsKey("BoardLossItem_0")) itemCollection.AddToTestStep(ts.ID, CreateCondition("BoardLossItem_0", DataType.String, "MB1_OUT", "Board Loss 0."));
+									if (!ts.Conditions.ContainsKey("BoardLossItem_1")) itemCollection.AddToTestStep(ts.ID, CreateCondition("BoardLossItem_1", DataType.String, "MB1_OUT", "Board Loss 1."));
+									if (!ts.Conditions.ContainsKey("ExtAtt_1")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ExtAtt_1", DataType.Double, 0.0, "Ext Att 1."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "S11_Re", "Result Display."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_P1dB_DirectSearch"))
+								{
+									if (!ts.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("ReferenceGainItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ReferenceGainItem", DataType.String, "PowerServoBinarySearch_Gain", "Ref Gain."));
+									if (!ts.Conditions.ContainsKey("TargetPoutP1dbMin")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TargetPoutP1dbMin", DataType.Double, 29.5, "Target Pout."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter."));
+									if (!ts.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Src Att."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Delay."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Loss."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Out Ext Att."));
+									if (!ts.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "In Ext Att."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_P1dB_BinarySearch"))
+								{
+									if (!ts.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("Gain")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Gain", DataType.Double, 28.0, "Gain (dB)."));
+									if (!ts.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
+									if (!ts.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter."));
+									if (!ts.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Count."));
+									if (!ts.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Src Att."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Delay."));
+									if (!ts.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
+									if (!ts.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
+									if (!ts.Conditions.ContainsKey("ReferenceGainItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ReferenceGainItem", DataType.String, "PowerServoBinarySearch_Gain", "Ref Gain."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Out Ext Att."));
+									if (!ts.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "In Ext Att."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_PowerServo_BinarySearch"))
+								{
+									if (!ts.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
+									if (!ts.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
+									if (!ts.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter."));
+									if (!ts.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Count."));
+									if (!ts.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Src Att."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Delay."));
+									if (!ts.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
+									if (!ts.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Out Ext Att."));
+									if (!ts.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "In Ext Att."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_PowerServo_LinearSearch"))
+								{
+									if (!ts.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
+									if (!ts.Conditions.ContainsKey("StartSourceLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartSourceLevel", DataType.Double, -6.0, "Start Source."));
+									if (!ts.Conditions.ContainsKey("StopSourceLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopSourceLevel", DataType.Double, 0.0, "Stop Source."));
+									if (!ts.Conditions.ContainsKey("SourceIncrement")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceIncrement", DataType.Double, 0.1, "Source Inc."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter."));
+									if (!ts.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Count."));
+									if (!ts.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Src Att."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Delay."));
+									if (!ts.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
+									if (!ts.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
+									if (!ts.Conditions.ContainsKey("SweepOperation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SweepOperation", DataType.Boolean, true, "Sweep."));
+									if (!ts.Conditions.ContainsKey("TypGainSweepOperation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TypGainSweepOperation", DataType.Double, 28.0, "Typ Gain Sweep."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Out Ext Att."));
+									if (!ts.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "In Ext Att."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_PowerServo"))
+								{
+									if (!ts.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("Gain")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Gain", DataType.Double, 28.0, "Gain (dB)."));
+									if (!ts.Conditions.ContainsKey("TargetPout")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TargetPout", DataType.Double, 25.0, "Target Pout."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter."));
+									if (!ts.Conditions.ContainsKey("MaxServoCount")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MaxServoCount", DataType.Double, 10.0, "Max Count."));
+									if (!ts.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Src Att."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Delay."));
+									if (!ts.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
+									if (!ts.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Out Ext Att."));
+									if (!ts.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "In Ext Att."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_ReadEvmAsync"))
+								{
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_ReadEvm"))
+								{
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_ReadSemAsyn"))
+								{
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "SemData_0", "Result Display."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_ReadSem"))
+								{
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "SemData_0", "Result Display."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_WlanPowerServo"))
+								{
+									if (!ts.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("Freq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Freq", DataType.Double, 2000.0, "Freq."));
+									if (!ts.Conditions.ContainsKey("SourcePin")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourcePin", DataType.Double, -20.0, "Source Pin."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, -28.0, "Measure Power."));
+									if (!ts.Conditions.ContainsKey("TargetPower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("TargetPower", DataType.Double, -30.0, "Target Power."));
+									if (!ts.Conditions.ContainsKey("ServoEnable")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ServoEnable", DataType.Boolean, true, "Servo Enable."));
+									if (!ts.Conditions.ContainsKey("WlanModulationStandard")) itemCollection.AddToTestStep(ts.ID, CreateCondition("WlanModulationStandard", DataType.Int32, 2, "Modulation Std."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
+									if (!ts.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Out Ext Att."));
+									if (!ts.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "In Ext Att."));
+									if (!ts.Conditions.ContainsKey("SourceAttenuation")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceAttenuation", DataType.Double, 0.0, "Source Att."));
+									if (!ts.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.001, "Delay."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_WlanResidualEVM"))
+								{
+									if (!ts.Conditions.ContainsKey("SourceChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SourceChannel", DataType.String, "RF5", "Source Channel."));
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("StartFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartFreq", DataType.Double, 2400.0, "Start Freq."));
+									if (!ts.Conditions.ContainsKey("StopFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopFreq", DataType.Double, 2500.0, "Stop Freq."));
+									if (!ts.Conditions.ContainsKey("IncrementFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("IncrementFreq", DataType.Double, 100.0, "Increment Freq."));
+									if (!ts.Conditions.ContainsKey("StartTargetPower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartTargetPower", DataType.Double, -10.0, "Start Target Power."));
+									if (!ts.Conditions.ContainsKey("StopTargetPower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopTargetPower", DataType.Double, 0.0, "Stop Target Power."));
+									if (!ts.Conditions.ContainsKey("IncrementTargetPower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("IncrementTargetPower", DataType.Double, 1.0, "Inc Target Power."));
+									if (!ts.Conditions.ContainsKey("StartMeasureLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartMeasureLevel", DataType.Double, 0.0, "Start Measure Level."));
+									if (!ts.Conditions.ContainsKey("StopMeasureLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopMeasureLevel", DataType.Double, 20.0, "Stop Measure Level."));
+									if (!ts.Conditions.ContainsKey("IncrementMeasureLevel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("IncrementMeasureLevel", DataType.Double, 5.0, "Inc Measure Level."));
+									if (!ts.Conditions.ContainsKey("StartSourceAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StartSourceAtt", DataType.Double, 0.0, "Start Source Att."));
+									if (!ts.Conditions.ContainsKey("StopSourceAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("StopSourceAtt", DataType.Double, 10.0, "Stop Source Att."));
+									if (!ts.Conditions.ContainsKey("IncrementSourceAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("IncrementSourceAtt", DataType.Double, 10.0, "Inc Source Att."));
+									if (!ts.Conditions.ContainsKey("WlanModulationStandard")) itemCollection.AddToTestStep(ts.ID, CreateCondition("WlanModulationStandard", DataType.Int32, 2, "WLAN Mod."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "HB_TRX2", "Output Loss."));
+									if (!ts.Conditions.ContainsKey("InputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputBoardLossItem", DataType.String, "HB_OUT2", "Input Loss."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+									if (!ts.Conditions.ContainsKey("InputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("InputExtAtt", DataType.Double, 0.0, "Input Ext Att."));
+									if (!ts.Conditions.ContainsKey("ServoTolerance")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ServoTolerance", DataType.Double, 0.05, "Tolerance."));
+									if (!ts.Conditions.ContainsKey("Setting_0")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Setting_0", DataType.Int32, 1, "Setting 0."));
+									if (!ts.Conditions.ContainsKey("Setting_1")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Setting_1", DataType.Int32, 0, "Setting 1."));
+									if (!ts.Conditions.ContainsKey("Setting_2")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Setting_2", DataType.Int32, 1, "Setting 2."));
+									if (!ts.Conditions.ContainsKey("Setting_3")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Setting_3", DataType.Int32, 1, "Setting 3."));
+									if (!ts.Conditions.ContainsKey("Setting_4")) itemCollection.AddToTestStep(ts.ID, CreateCondition("Setting_4", DataType.Int32, 0, "Setting 4."));
+								}
+								else if (tp.Conditions.ContainsKey("RFCase_WoferMeasureChannel"))
+								{
+									if (!ts.Conditions.ContainsKey("MeasureChannel")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureChannel", DataType.String, "RF6", "Measure Channel."));
+									if (!ts.Conditions.ContainsKey("MeasurePower")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasurePower", DataType.Double, -10.0, "Measure Power (dBm)."));
+									if (!ts.Conditions.ContainsKey("MeasureFreq")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureFreq", DataType.Double, 2000.0, "Measure Freq (MHz)."));
+									if (!ts.Conditions.ContainsKey("MeasureMode")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureMode", DataType.String, "Bypass", "Measure Mode."));
+									if (!ts.Conditions.ContainsKey("MeasureDelay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureDelay", DataType.Double, 0.005, "Delay."));
+									if (!ts.Conditions.ContainsKey("FilterOption")) itemCollection.AddToTestStep(ts.ID, CreateCondition("FilterOption", DataType.Int32, 3, "Filter."));
+									if (!ts.Conditions.ContainsKey("OutputBoardLossItem")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputBoardLossItem", DataType.String, "MB1_OUT", "Output Loss."));
+									if (!ts.Conditions.ContainsKey("OutputExtAtt")) itemCollection.AddToTestStep(ts.ID, CreateCondition("OutputExtAtt", DataType.Double, 0.0, "Output Ext Att."));
+									if (!ts.Conditions.ContainsKey("MeasureIQ")) itemCollection.AddToTestStep(ts.ID, CreateCondition("MeasureIQ", DataType.Boolean, true, "Measure IQ."));
+									if (!ts.Conditions.ContainsKey("SampleRate")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleRate", DataType.Double, 100000.0, "Sample Rate."));
+									if (!ts.Conditions.ContainsKey("SampleSize")) itemCollection.AddToTestStep(ts.ID, CreateCondition("SampleSize", DataType.Int32, 1000, "Sample Size."));
+									if (!ts.Conditions.ContainsKey("ResultDisplay")) itemCollection.AddToTestStep(ts.ID, CreateCondition("ResultDisplay", DataType.String, "Measure", "Result."));
+								}
+								#endregion
+							}
 						}
 					}
 				}

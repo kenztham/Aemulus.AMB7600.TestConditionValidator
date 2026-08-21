@@ -7,8 +7,8 @@
     <ProjectGuid>{59A39B12-17AD-4888-9EAF-ABD504B35215}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>Aemulus.AMB7600.TestConditionValidator.CP</RootNamespace>
-    <AssemblyName>Aemulus.AMB7600.TestConditionValidator.CP</AssemblyName>
+    <RootNamespace>Aemulus.AMB7600.TestConditionValidator</RootNamespace>
+    <AssemblyName>Aemulus.AMB7600.TestConditionValidator</AssemblyName>
     <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <TargetFrameworkProfile />
@@ -40,6 +40,9 @@
     <Reference Include="Aemulus.Tech.Flow.Core">
       <HintPath>..\..\..\..\..\Aemulus\techFlow3\bin\Aemulus.Tech.Flow.Core.dll</HintPath>
     </Reference>
+    <Reference Include="libSync">
+      <HintPath>..\..\..\..\..\Aemulus\techFlow3\bin\libSync.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
@@ -47,6 +50,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Libraries\MethodNameRegistry.cs" />
     <Compile Include="Libraries\TestConditorEditor.cs" />
     <Compile Include="Libraries\TestConditionValidator.cs" />
     <Compile Include="Libraries\TestConditorManager.cs" />
