@@ -148,3 +148,9 @@ namespace Aemulus.AMB7600.TestConditionValidator
 		}
 	}
 }
+
+/*
+ * [2026-08-25][Zhi Kean, v1.0.0.0]
+ * Initial release for RF test library REV2P0, mirrored from 5600 Validator v1.0.3.1
+ * 
+ */
